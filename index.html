@@ -94,7 +94,7 @@
         </div>
         <div>
           <div class="text-base sm:text-lg font-black tracking-[0.18em] gold-gradient-text leading-none">ZYRE STORE</div>
-          <div id="syncStatusLabel" class="text-[11px] text-zinc-400 mt-1">Dijital Hesap &amp; Oyun Pazarı • Yerel Mod</div>
+          <div id="syncStatusLabel" class="text-[11px] text-zinc-400 mt-1">Dijital Hesap &amp; Oyun Pazarı • Bu Tarayıcı Hafızası</div>
         </div>
       </button>
 
@@ -381,8 +381,6 @@
   </div>
 
   <script>
-    // --- Ortak Bulut Senkronizasyonu İçin Yapılandırma ---
-    // Firebase Realtime Database URL'in varsa (örn: "https://senin-proje-default-rtdb.firebaseio.com") yaz.
     const SHARED_CLOUD_DB_URL = "";
 
     const ADMIN_CREDENTIALS = { user: "admin", pass: "zyre2026" };
@@ -460,7 +458,6 @@
       try {
         localStorage.setItem(key, valueStr);
       } catch (e) {
-        // localStorage kotası aşılırsa en eski ilan görsellerini kırpıp tekrar dener
         if (key === "zyre_listings" && Array.isArray(state.listings)) {
           try {
             const trimmed = state.listings.map((l, idx) =>
@@ -683,7 +680,6 @@
         .replace(/'/g, "&#39;");
     }
 
-    // --- Kar Yağışı ---
     (function initSnow() {
       const canvas = document.getElementById("snowCanvas");
       const ctx = canvas.getContext("2d");
@@ -730,7 +726,6 @@
       draw();
     })();
 
-    // --- Kategoriler & İlanlar ---
     function renderCategories() {
       const grid = document.getElementById("categoryGrid");
       grid.innerHTML = CATEGORIES.map((cat) => {
@@ -853,13 +848,13 @@
               return `
                 <div class="rounded-2xl bg-zinc-950/90 border border-white/10 overflow-hidden flex flex-col justify-between hover:border-amber-400/40 transition">
                   <div>
-                    <div class="h-48 bg-black relative overflow-hidden flex items-center justify-center">
+                    <div class="h-48 bg-black relative overflow-hidden flex items-center justify-center p-2">
                       ${
                         displayPhoto
-                          ? `<img src="${escapeHtml(displayPhoto)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover object-center" />`
+                          ? `<img src="${escapeHtml(displayPhoto)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-contain rounded-lg" />`
                           : `<span class="text-xs text-zinc-500">Görsel Yok</span>`
                       }
-                      <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/75 border border-white/10 text-[11px] font-bold text-amber-300">
+                      <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/80 border border-white/10 text-[11px] font-bold text-amber-300">
                         ${escapeHtml(gObj.name)} • ${escapeHtml(item.subcategory)}
                       </span>
                     </div>
@@ -975,7 +970,6 @@
       showToast("Çıkış yapıldı.", "info");
     }
 
-    // --- Giriş ---
     function openLoginModal() {
       document.getElementById("loginModal").classList.remove("hidden");
       switchAuthTab("user");
@@ -1106,7 +1100,6 @@
       }
     }
 
-    // --- Bakiye Yükleme ---
     function openTopupModal() {
       if (!state.session) {
         showToast("Bakiye yüklemek için önce giriş yapmalısınız.", "error");
@@ -1181,7 +1174,6 @@
       showToast("Ödeme bağlantısı kopyalandı.", "info");
     }
 
-    // --- Admin İlan Ekleme & Silme ---
     function openAdminListingModal() {
       if (!isAdminSession()) {
         showToast("Bu işlem için admin girişi gereklidir.", "error");
@@ -1315,7 +1307,6 @@
       };
 
       state.listings = [newItem, ...state.listings];
-      // Yeni eklenen ilanın görünmesini engellememek için filtre varsa temizle
       if (state.selectedGame && state.selectedGame !== game) state.selectedGame = null;
       if (state.selectedSubcategory && state.selectedSubcategory !== subcategory) state.selectedSubcategory = null;
 
@@ -1340,7 +1331,6 @@
       showToast("İlan silindi.", "info");
     }
 
-    // --- Sipariş & Sohbet ---
     function buyListing(id) {
       if (!state.session) {
         showToast("Satın almak için önce giriş yapmalısınız!", "error");
@@ -1660,7 +1650,6 @@
       checkAutoRefunds();
     }
 
-    // --- Canlı Destek ---
     function toggleSupportWindow() {
       const win = document.getElementById("supportWindow");
       win.classList.toggle("hidden");
