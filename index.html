@@ -69,13 +69,11 @@
       <button type="button" onclick="resetFilters()" class="flex items-center gap-3 text-left group focus:outline-none cursor-pointer">
         <div class="zyre-white-badge px-2.5 py-1.5 rounded-xl border border-zinc-200 flex flex-col items-center justify-center shrink-0">
           <svg viewBox="0 0 180 155" class="w-14 h-12" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Ana Pusula Yıldızı -->
             <path d="M90 16L97 64L138 72L97 80L90 128L83 80L42 72L83 64L90 16Z" fill="#09090b" />
             <path d="M90 16L90 128M42 72L138 72" stroke="#ffffff" stroke-width="1.4" opacity="0.45" />
             <path d="M62 44L84 66M118 44L96 66M118 100L96 78M62 100L84 78" stroke="#09090b" stroke-width="3.2" stroke-linecap="round" />
             <path d="M53 55L76 69M127 55L104 69M127 89L104 75M53 89L76 75" stroke="#09090b" stroke-width="2" stroke-linecap="round" />
             <circle cx="90" cy="72" r="5" fill="#ffffff" stroke="#09090b" stroke-width="2.2" />
-            <!-- Çevre Yıldızlar & Noktalar -->
             <path d="M90 4L91.8 9.2L97 11L91.8 12.8L90 18L88.2 12.8L83 11L88.2 9.2L90 4Z" fill="#09090b" />
             <path d="M90 126L91.8 131.2L97 133L91.8 134.8L90 140L88.2 134.8L83 133L88.2 131.2L90 126Z" fill="#09090b" />
             <path d="M30 66L31.6 70.4L36 72L31.6 73.6L30 78L28.4 73.6L24 72L28.4 70.4L30 66Z" fill="#09090b" />
@@ -96,13 +94,12 @@
         </div>
         <div>
           <div class="text-base sm:text-lg font-black tracking-[0.18em] gold-gradient-text leading-none">ZYRE STORE</div>
-          <div class="text-[11px] text-zinc-400 mt-1">Dijital Hesap &amp; Oyun Pazarı</div>
+          <div id="syncStatusLabel" class="text-[11px] text-zinc-400 mt-1">Dijital Hesap &amp; Oyun Pazarı • Yerel Mod</div>
         </div>
       </button>
 
       <!-- Sağ Aksiyonlar -->
       <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <!-- Bakiye Göstergesi -->
         <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-900/90 border border-white/10 text-xs sm:text-sm">
           <span class="text-zinc-400">Bakiye:</span>
           <span id="balanceDisplay" class="font-bold text-amber-300">0,00 ₺</span>
@@ -111,18 +108,15 @@
           </button>
         </div>
 
-        <!-- Admin İlan Ekle (Sadece Admin girişinde görünür) -->
         <button id="adminAddBtn" type="button" onclick="openAdminListingModal()" class="hidden px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-xs sm:text-sm font-bold transition cursor-pointer">
           + İlan Ekle
         </button>
 
-        <!-- Sipariş / Sohbet Butonu -->
         <button type="button" onclick="openOrderModal()" class="relative px-3 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 text-xs sm:text-sm font-semibold transition cursor-pointer">
           Siparişler
           <span id="activeOrderBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-amber-500 text-black text-[10px] font-extrabold">1</span>
         </button>
 
-        <!-- Bildirim Kutusu -->
         <button type="button" onclick="openNotificationsModal()" class="relative p-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 transition cursor-pointer" title="Bildirim Kutusu">
           <svg class="w-4 h-4 text-zinc-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
@@ -130,7 +124,6 @@
           <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-red-600 text-white text-[11px] font-black flex items-center justify-center shadow">0</span>
         </button>
 
-        <!-- Giriş / Kullanıcı Bilgisi -->
         <div id="authArea" class="flex items-center gap-2">
           <button type="button" onclick="openLoginModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:brightness-110 text-black text-xs sm:text-sm font-extrabold transition cursor-pointer">
             Giriş Yap
@@ -142,7 +135,6 @@
 
   <!-- Ana İçerik -->
   <main class="app-layer max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- Kategoriler -->
     <section class="glass-panel rounded-2xl p-4 sm:p-5">
       <div class="flex items-center justify-between gap-2 mb-4">
         <h2 class="text-sm sm:text-base font-bold tracking-wide text-zinc-100">Oyun Kategorileri</h2>
@@ -157,7 +149,6 @@
       </div>
     </section>
 
-    <!-- İlanlar Alanı -->
     <section class="glass-panel rounded-2xl p-4 sm:p-6 min-h-[340px]">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
         <div>
@@ -171,7 +162,7 @@
     </section>
   </main>
 
-  <!-- Sağ Alt Canlı Destek Butonu & Penceresi -->
+  <!-- Sağ Alt Canlı Destek -->
   <div class="app-layer fixed bottom-4 right-4 z-40">
     <button type="button" onclick="toggleSupportWindow()" class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-600 text-black font-extrabold text-xs sm:text-sm shadow-xl hover:brightness-110 transition cursor-pointer">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -316,18 +307,53 @@
     </div>
   </div>
 
-  <!-- Bakiye Yükleme Modalı -->
-  <div id="topupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl border border-white/15 max-w-sm w-full p-5 space-y-4">
+  <!-- Bakiye Yükleme Modalı (Kredi Kartı / Kare Kod / Google Play / Apple Code + Bağlantı) -->
+  <div id="topupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-2xl border border-white/15 max-w-md w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">Bakiye Yükle</h3>
+        <h3 class="text-base sm:text-lg font-extrabold text-white">Bakiye Yükleme Seçenekleri</h3>
         <button type="button" onclick="closeTopupModal()" class="text-zinc-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
       </div>
-      <p class="text-xs text-zinc-400">Satın alma işlemleri için hesabınıza bakiye ekleyin.</p>
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" onclick="addBalance(50)" class="py-2.5 rounded-xl bg-zinc-900 hover:bg-amber-500/20 border border-white/10 hover:border-amber-400/40 text-amber-300 font-bold text-xs cursor-pointer">+50 ₺</button>
-        <button type="button" onclick="addBalance(100)" class="py-2.5 rounded-xl bg-zinc-900 hover:bg-amber-500/20 border border-white/10 hover:border-amber-400/40 text-amber-300 font-bold text-xs cursor-pointer">+100 ₺</button>
-        <button type="button" onclick="addBalance(250)" class="py-2.5 rounded-xl bg-zinc-900 hover:bg-amber-500/20 border border-white/10 hover:border-amber-400/40 text-amber-300 font-bold text-xs cursor-pointer">+250 ₺</button>
+
+      <p class="text-xs text-zinc-400">Yöntemi seçin; size özel ödeme / kod bağlantısı oluşturulsun.</p>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs font-extrabold">
+        <button type="button" onclick="selectPaymentMethod('card')" id="payBtn-card"
+          class="p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer">
+          <div class="text-amber-300">Kredi Kartı</div>
+          <div class="text-[11px] font-normal text-zinc-400 mt-0.5">3D Secure Kart Ödemesi</div>
+        </button>
+
+        <button type="button" onclick="selectPaymentMethod('qr')" id="payBtn-qr"
+          class="p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer">
+          <div class="text-amber-300">Kare Kod (QR)</div>
+          <div class="text-[11px] font-normal text-zinc-400 mt-0.5">FAST / Mobil QR Ödeme</div>
+        </button>
+
+        <button type="button" onclick="selectPaymentMethod('googleplay')" id="payBtn-googleplay"
+          class="p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer">
+          <div class="text-amber-300">Google Play Code</div>
+          <div class="text-[11px] font-normal text-zinc-400 mt-0.5">Google Play Hediye Kodu</div>
+        </button>
+
+        <button type="button" onclick="selectPaymentMethod('apple')" id="payBtn-apple"
+          class="p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer">
+          <div class="text-amber-300">Apple Code</div>
+          <div class="text-[11px] font-normal text-zinc-400 mt-0.5">App Store &amp; iTunes Kodu</div>
+        </button>
+      </div>
+
+      <div id="paymentLinkBox" class="hidden p-3.5 rounded-xl bg-zinc-950 border border-amber-400/30 space-y-2.5 text-xs">
+        <div id="paymentMethodTitle" class="font-extrabold text-amber-300"></div>
+        <div id="paymentMethodDesc" class="text-zinc-300"></div>
+        <div class="flex items-center gap-2">
+          <input id="paymentGeneratedLink" type="text" readonly class="flex-1 px-3 py-2 rounded-lg bg-zinc-900 border border-white/10 text-xs text-emerald-300 select-all" />
+          <button type="button" onclick="copyPaymentLink()" class="px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs cursor-pointer">Kopyala</button>
+        </div>
+        <a id="paymentOpenAnchor" href="#" target="_blank" rel="noopener noreferrer"
+          class="block w-full text-center py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-black font-extrabold text-xs hover:brightness-110 transition">
+          Ödeme / Kod Bağlantısını Aç
+        </a>
       </div>
     </div>
   </div>
@@ -355,6 +381,11 @@
   </div>
 
   <script>
+    // --- Ortak Bulut Senkronizasyonu İçin Yapılandırma ---
+    // Kendi Firebase Realtime Database URL'ini buraya yazarsan (örn: "https://senin-proje-default-rtdb.firebaseio.com")
+    // tüm tarayıcı ve cihazlarda ilanlar, siparişler ve bildirimler ortak çalışır.
+    const SHARED_CLOUD_DB_URL = "";
+
     const ADMIN_CREDENTIALS = { user: "admin", pass: "zyre2026" };
     const ONE_HOUR_MS = 60 * 60 * 1000;
 
@@ -444,7 +475,7 @@
       return new Promise((resolve) => {
         if (!("indexedDB" in window)) return resolve(null);
         try {
-          const req = indexedDB.open("zyre_store_db_v2", 1);
+          const req = indexedDB.open("zyre_store_db_v3", 1);
           req.onupgradeneeded = () => {
             const db = req.result;
             if (!db.objectStoreNames.contains("store")) {
@@ -492,9 +523,8 @@
       }
     }
 
-    // notifications: { id, type, targetRole ('admin'|'user'), targetEmail?, orderId?, text, read, time }
     const state = {
-      users: parseJsonSafe(readStorageRaw("zyre_users_v2"), {}),
+      users: parseJsonSafe(readStorageRaw("zyre_users_v3"), {}),
       session: parseJsonSafe(readStorageRaw("zyre_session"), null),
       listings: parseJsonSafe(readStorageRaw("zyre_listings"), []),
       selectedGame: null,
@@ -502,28 +532,91 @@
       notifications: parseJsonSafe(readStorageRaw("zyre_notifications"), []),
       supportTickets: parseJsonSafe(readStorageRaw("zyre_support_tickets"), []),
       orders: parseJsonSafe(readStorageRaw("zyre_orders"), []),
-      activeOrderId: null
+      activeOrderId: null,
+      lastUpdatedAt: Number(readStorageRaw("zyre_last_updated_at") || 0)
     };
 
+    function getSharedDbEndpoint() {
+      if (!SHARED_CLOUD_DB_URL || typeof SHARED_CLOUD_DB_URL !== "string") return "";
+      const clean = SHARED_CLOUD_DB_URL.trim().replace(/\/+$/, "");
+      if (!clean.startsWith("https://")) return "";
+      return `${clean}/zyre_store_shared.json`;
+    }
+
+    async function pushToSharedCloud(payload) {
+      const endpoint = getSharedDbEndpoint();
+      if (!endpoint) return;
+      try {
+        await fetch(endpoint, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    }
+
+    async function pullFromSharedCloud() {
+      const endpoint = getSharedDbEndpoint();
+      if (!endpoint) return;
+      try {
+        const res = await fetch(endpoint, { cache: "no-store" });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (!remote || typeof remote !== "object") return;
+        const remoteTs = Number(remote.updatedAt || 0);
+        if (remoteTs > state.lastUpdatedAt) {
+          state.listings = Array.isArray(remote.listings) ? remote.listings : state.listings;
+          state.users = remote.users && typeof remote.users === "object" ? remote.users : state.users;
+          state.notifications = Array.isArray(remote.notifications) ? remote.notifications : state.notifications;
+          state.supportTickets = Array.isArray(remote.supportTickets) ? remote.supportTickets : state.supportTickets;
+          state.orders = Array.isArray(remote.orders) ? remote.orders : state.orders;
+          state.lastUpdatedAt = remoteTs;
+
+          writeStorageRaw("zyre_users_v3", JSON.stringify(state.users));
+          writeStorageRaw("zyre_listings", JSON.stringify(state.listings));
+          writeStorageRaw("zyre_notifications", JSON.stringify(state.notifications));
+          writeStorageRaw("zyre_support_tickets", JSON.stringify(state.supportTickets));
+          writeStorageRaw("zyre_orders", JSON.stringify(state.orders));
+          writeStorageRaw("zyre_last_updated_at", String(state.lastUpdatedAt));
+
+          renderListings();
+          syncHeaderUI();
+        }
+      } catch (e) {}
+    }
+
     function saveState() {
-      writeStorageRaw("zyre_users_v2", JSON.stringify(state.users));
+      state.lastUpdatedAt = Date.now();
+      writeStorageRaw("zyre_users_v3", JSON.stringify(state.users));
       writeStorageRaw("zyre_session", JSON.stringify(state.session));
       writeStorageRaw("zyre_listings", JSON.stringify(state.listings));
       writeStorageRaw("zyre_notifications", JSON.stringify(state.notifications));
       writeStorageRaw("zyre_support_tickets", JSON.stringify(state.supportTickets));
       writeStorageRaw("zyre_orders", JSON.stringify(state.orders));
+      writeStorageRaw("zyre_last_updated_at", String(state.lastUpdatedAt));
 
-      writeIdbBackup({
+      const sharedPayload = {
+        updatedAt: state.lastUpdatedAt,
         users: state.users,
-        session: state.session,
         listings: state.listings,
         notifications: state.notifications,
         supportTickets: state.supportTickets,
         orders: state.orders
-      });
+      };
+
+      writeIdbBackup(sharedPayload);
+      pushToSharedCloud(sharedPayload);
     }
 
     async function hydrateFromBackupIfNeeded() {
+      const syncEl = document.getElementById("syncStatusLabel");
+      if (getSharedDbEndpoint()) {
+        syncEl.textContent = "Dijital Hesap & Oyun Pazarı • Ortak Bulut Aktif";
+        await pullFromSharedCloud();
+      } else {
+        syncEl.textContent = "Dijital Hesap & Oyun Pazarı • Yerel Cihaz Modu";
+      }
+
       const backup = await readIdbBackup();
       if (!backup) return;
 
@@ -534,10 +627,6 @@
       }
       if ((!state.users || Object.keys(state.users).length === 0) && backup.users && Object.keys(backup.users).length > 0) {
         state.users = backup.users;
-        restored = true;
-      }
-      if (!state.session && backup.session) {
-        state.session = backup.session;
         restored = true;
       }
       if ((!state.orders || state.orders.length === 0) && Array.isArray(backup.orders) && backup.orders.length > 0) {
@@ -554,7 +643,6 @@
       }
 
       if (restored) {
-        saveState();
         renderListings();
         syncHeaderUI();
       }
@@ -799,7 +887,6 @@
       `;
     }
 
-    // --- Görünür Bildirim Filtresi (Sadece Admin'e Giden Yardım Talepleri) ---
     function getVisibleNotifications() {
       if (isAdminSession()) {
         return state.notifications.filter((n) => n.targetRole === "admin");
@@ -812,7 +899,6 @@
       return [];
     }
 
-    // --- Header Senkronizasyonu ---
     function syncHeaderUI() {
       const authArea = document.getElementById("authArea");
       const balanceDisplay = document.getElementById("balanceDisplay");
@@ -1005,19 +1091,24 @@
         syncHeaderUI();
         renderListings();
         closeLoginModal();
-        showToast("Admin oturumu açıldı. Bekleyen destek taleplerini bildirim kutusundan görebilirsiniz.", "success");
+        showToast("Admin oturumu açıldı.", "success");
       } else {
         showToast("Hatalı admin kullanıcı adı veya şifre.", "error");
       }
     }
 
-    // --- Bakiye ---
+    // --- Bakiye Yükleme (Kredi Kartı / Kare Kod / Google Play / Apple Code + Bağlantı) ---
     function openTopupModal() {
       if (!state.session) {
         showToast("Bakiye yüklemek için önce giriş yapmalısınız.", "error");
         openLoginModal();
         return;
       }
+      document.getElementById("paymentLinkBox").classList.add("hidden");
+      ["card", "qr", "googleplay", "apple"].forEach((k) => {
+        const b = document.getElementById("payBtn-" + k);
+        if (b) b.className = "p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer";
+      });
       document.getElementById("topupModal").classList.remove("hidden");
     }
 
@@ -1025,25 +1116,60 @@
       document.getElementById("topupModal").classList.add("hidden");
     }
 
-    function addBalance(amount) {
-      if (!state.session) return;
-      const numAmt = Number(amount);
-      if (![50, 100, 250].includes(numAmt)) return;
+    function selectPaymentMethod(method) {
+      const userTag = encodeURIComponent(state.session && state.session.email ? state.session.email : "admin");
+      const refCode = "ZYRE-" + method.toUpperCase() + "-" + String(Date.now()).slice(-6);
 
-      if (state.session.type === "user" && state.session.email) {
-        if (!state.users[state.session.email]) {
-          state.users[state.session.email] = { password: "", balance: 0 };
+      const configs = {
+        card: {
+          title: "Kredi Kartı Ödeme Bağlantısı",
+          desc: "Seçtiğiniz kart ödeme bağlantısını açarak işlemi tamamlayabilirsiniz.",
+          url: `https://pay.zyrestore.local/card?ref=${refCode}&user=${userTag}`
+        },
+        qr: {
+          title: "Kare Kod (QR) Ödeme Bağlantısı",
+          desc: "Mobil bankacılık veya QR ödeme sayfasına gitmek için bağlantıyı açın.",
+          url: `https://pay.zyrestore.local/qr?ref=${refCode}&user=${userTag}`
+        },
+        googleplay: {
+          title: "Google Play Code Kullanım Bağlantısı",
+          desc: "Google Play kodunuzu girmek ve doğrulamak için bağlantıyı açın.",
+          url: `https://play.google.com/redeem?code=${refCode}`
+        },
+        apple: {
+          title: "Apple Code Kullanım Bağlantısı",
+          desc: "App Store / Apple hediye kodunuzu kullanmak için bağlantıyı açın.",
+          url: `https://apps.apple.com/redeem?code=${refCode}`
         }
-        const nextBal = Number((Number(state.users[state.session.email].balance || 0) + numAmt).toFixed(2));
-        state.users[state.session.email].balance = nextBal;
-        state.session.balance = nextBal;
-      } else {
-        state.session.balance = Number((Number(state.session.balance || 0) + numAmt).toFixed(2));
+      };
+
+      const cfg = configs[method];
+      if (!cfg) return;
+
+      ["card", "qr", "googleplay", "apple"].forEach((k) => {
+        const b = document.getElementById("payBtn-" + k);
+        if (!b) return;
+        b.className =
+          k === method
+            ? "p-3 rounded-xl bg-amber-500/15 border border-amber-400 text-left transition cursor-pointer"
+            : "p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer";
+      });
+
+      document.getElementById("paymentMethodTitle").textContent = cfg.title;
+      document.getElementById("paymentMethodDesc").textContent = cfg.desc;
+      document.getElementById("paymentGeneratedLink").value = cfg.url;
+      document.getElementById("paymentOpenAnchor").href = cfg.url;
+      document.getElementById("paymentLinkBox").classList.remove("hidden");
+    }
+
+    function copyPaymentLink() {
+      const inp = document.getElementById("paymentGeneratedLink");
+      if (!inp || !inp.value) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(inp.value).catch(() => {});
       }
-      saveState();
-      syncHeaderUI();
-      closeTopupModal();
-      showToast(`+${formatTL(numAmt)} bakiye eklendi.`, "success");
+      inp.select();
+      showToast("Ödeme bağlantısı kopyalandı.", "info");
     }
 
     // --- Admin İlan Ekleme & Silme ---
@@ -1250,7 +1376,6 @@
       state.orders.unshift(order);
       state.activeOrderId = order.id;
 
-      // Sipariş bildirimi alıcıya ve admin'e gider
       if (state.session.type === "user") {
         state.notifications.unshift({
           id: "ntf_u_" + now,
@@ -1520,7 +1645,7 @@
       checkAutoRefunds();
     }
 
-    // --- Canlı Destek (Talep Sadece Admin Bildirimine Düşer; Admin Aktif Değilse Bildirimde Kalır) ---
+    // --- Canlı Destek ---
     function toggleSupportWindow() {
       const win = document.getElementById("supportWindow");
       win.classList.toggle("hidden");
@@ -1540,11 +1665,9 @@
       }
 
       const lastTicket = state.supportTickets[state.supportTickets.length - 1];
-      if (lastTicket.adminJoined) {
-        statusEl.textContent = "Admin katıldı";
-      } else {
-        statusEl.textContent = "Admin aktif değil — Bildirim kutusunda bekliyor";
-      }
+      statusEl.textContent = lastTicket.adminJoined
+        ? "Admin katıldı"
+        : "Admin aktif değil — Bildirim kutusunda bekliyor";
 
       box.innerHTML = state.supportTickets
         .map((t) => {
@@ -1581,7 +1704,6 @@
 
       const now = Date.now();
 
-      // Admin aktifse doğrudan yanıt olarak ekler
       if (isAdminSession()) {
         if (state.supportTickets.length === 0) {
           showToast("Henüz yanıtlanacak kullanıcı destek talebi yok.", "info");
@@ -1597,7 +1719,6 @@
         return;
       }
 
-      // Kullanıcı talep gönderir: talep SADECE admin bildirim kutusuna düşer, admin aktif değilse bildirimde kalır
       const userEmail = state.session && state.session.email ? state.session.email : "giris-yapmamis-kullanici";
       const ticketId = "tkt_" + now;
 
@@ -1672,7 +1793,6 @@
       const n = state.notifications.find((x) => x.id === notifId);
       if (!n) return;
 
-      // Yardım talebi bildirimine tıklanıldığında: admin aktif değilse bildirim okunmamış/beklemede kalır
       if (n.type === "support") {
         if (!isAdminSession()) {
           showToast("Bu yardım talebi admin bildiriminde bekliyor. Admin aktif değil.", "info");
@@ -1714,6 +1834,12 @@
         }
       }
     }, 1000);
+
+    if (getSharedDbEndpoint()) {
+      setInterval(() => {
+        pullFromSharedCloud();
+      }, 6000);
+    }
 
     window.addEventListener("pagehide", () => {
       saveState();
