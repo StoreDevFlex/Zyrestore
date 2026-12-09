@@ -3,16 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZYRE STORE — Dijital Oyun Pazarı</title>
+  <title>ZYRE STORE — Apple Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            logo: ['Cinzel', 'Georgia', 'serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
   <style>
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      background-color: #050507;
-      color: #f4f4f6;
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
+      padding: 0;
+      background-color: #ffffff;
+      color: #09090b;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -20,1625 +37,677 @@
       user-select: text;
       -webkit-user-select: text;
     }
-    #snowCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
+    .brand-logo-text { font-family: 'Cinzel', Georgia, serif; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
     }
-    .app-layer {
-      position: relative;
-      z-index: 2;
+    .pulse-ring { animation: pulseRing 2.1s cubic-bezier(0.24, 0, 0.38, 1) infinite; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .gold-gradient-text {
-      background: linear-gradient(135deg, #fff3c4 0%, #f5c451 45%, #d4961a 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .glass-panel {
-      background: rgba(13, 13, 18, 0.92);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .zyre-white-badge {
-      background: #ffffff;
-      color: #0b0b0d;
-      box-shadow: 0 6px 24px rgba(255, 255, 255, 0.14);
-    }
-    .soon-strike-line {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .soon-strike-line::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: -12%;
-      width: 124%;
-      height: 2.5px;
-      background: linear-gradient(90deg, transparent, rgba(248, 113, 113, 0.9), rgba(245, 196, 81, 0.95), transparent);
-      transform: translateY(-50%) rotate(-12deg);
-    }
+    .fade-in { animation: fadeIn 0.28s ease-out forwards; }
   </style>
 </head>
-<body oncontextmenu="return false;">
-  <canvas id="snowCanvas"></canvas>
-
-  <!-- Toast Bildirimi -->
-  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full px-3 pointer-events-none"></div>
-
-  <!-- Üst İndirim Bannerı -->
-  <div class="app-layer bg-gradient-to-r from-[#1a0b0b] via-[#2b1407] to-[#1a0b0b] border-b border-amber-500/30 px-4 py-2.5 text-center">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold tracking-wide">
-      <span class="px-2 py-0.5 rounded bg-red-600/90 text-white uppercase text-[11px] tracking-wider">Roblox Stok Aktif</span>
-      <span class="gold-gradient-text">ROBUX STOKLARINDA GLOBAL FİYATINDAN 50 ₺ İNDİRİM!</span>
-      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 border border-amber-400/40 text-amber-300 font-extrabold">
-        <span>100 • 200 • 300 • 500 Robux</span>
-      </span>
-    </div>
-  </div>
-
-  <!-- Header -->
-  <header class="app-layer sticky top-0 z-30 glass-panel border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- ZYRE STORE Beyaz Zeminli Sembol + Yazı -->
-      <button type="button" onclick="resetFilters()" class="flex items-center gap-3 text-left group focus:outline-none cursor-pointer">
-        <div class="zyre-white-badge px-2.5 py-1.5 rounded-xl border border-zinc-200 flex flex-col items-center justify-center shrink-0">
-          <svg viewBox="0 0 180 155" class="w-14 h-12" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M90 16L97 64L138 72L97 80L90 128L83 80L42 72L83 64L90 16Z" fill="#09090b" />
-            <path d="M90 16L90 128M42 72L138 72" stroke="#ffffff" stroke-width="1.4" opacity="0.45" />
-            <path d="M62 44L84 66M118 44L96 66M118 100L96 78M62 100L84 78" stroke="#09090b" stroke-width="3.2" stroke-linecap="round" />
-            <path d="M53 55L76 69M127 55L104 69M127 89L104 75M53 89L76 75" stroke="#09090b" stroke-width="2" stroke-linecap="round" />
-            <circle cx="90" cy="72" r="5" fill="#ffffff" stroke="#09090b" stroke-width="2.2" />
-            <path d="M90 4L91.8 9.2L97 11L91.8 12.8L90 18L88.2 12.8L83 11L88.2 9.2L90 4Z" fill="#09090b" />
-            <path d="M90 126L91.8 131.2L97 133L91.8 134.8L90 140L88.2 134.8L83 133L88.2 131.2L90 126Z" fill="#09090b" />
-            <path d="M30 66L31.6 70.4L36 72L31.6 73.6L30 78L28.4 73.6L24 72L28.4 70.4L30 66Z" fill="#09090b" />
-            <path d="M150 66L151.6 70.4L156 72L151.6 73.6L150 78L148.4 73.6L144 72L148.4 70.4L150 66Z" fill="#09090b" />
-            <path d="M124 23L126.5 29.5L133 32L126.5 34.5L124 41L121.5 34.5L115 32L121.5 29.5L124 23Z" fill="#09090b" />
-            <path d="M58 103L60.2 108.8L66 111L60.2 113.2L58 119L55.8 113.2L50 111L55.8 108.8L58 103Z" fill="#09090b" />
-            <path d="M122 103L124 108L129 110L124 112L122 117L120 112L115 110L120 108L122 103Z" fill="#09090b" />
-            <circle cx="62" cy="26" r="2.2" fill="#09090b" />
-            <circle cx="44" cy="43" r="1.8" fill="#09090b" />
-            <circle cx="137" cy="52" r="2" fill="#09090b" />
-            <circle cx="138" cy="92" r="2" fill="#09090b" />
-            <circle cx="42" cy="92" r="2" fill="#09090b" />
-            <circle cx="74" cy="133" r="1.9" fill="#09090b" />
-            <circle cx="106" cy="133" r="1.9" fill="#09090b" />
-          </svg>
-          <span class="text-[11px] font-serif font-bold tracking-[0.22em] text-[#09090b] leading-none">ZYRE</span>
-          <span class="text-[7px] font-sans font-semibold tracking-[0.34em] text-[#09090b] leading-tight mt-0.5">STORE</span>
-        </div>
-        <div>
-          <div class="text-base sm:text-lg font-black tracking-[0.18em] gold-gradient-text leading-none">ZYRE STORE</div>
-          <div id="syncStatusLabel" class="text-[11px] text-zinc-400 mt-1">Roblox Aktif • Sipariş Sohbeti Açık</div>
-        </div>
-      </button>
-
-      <!-- Sağ Aksiyonlar -->
-      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-900/90 border border-white/10 text-xs sm:text-sm">
-          <span class="text-zinc-400">Bakiye:</span>
-          <span id="balanceDisplay" class="font-bold text-amber-300">0,00 ₺</span>
-          <button type="button" onclick="openTopupModal()" class="ml-1 px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 text-xs font-semibold transition cursor-pointer">
-            + Yükle
-          </button>
-        </div>
-
-        <button id="adminAddBtn" type="button" onclick="openAdminListingModal()" class="hidden px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-xs sm:text-sm font-bold transition cursor-pointer">
-          + İlan Ekle
-        </button>
-
-        <button type="button" onclick="openOrderModal()" class="relative px-3 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 text-xs sm:text-sm font-semibold transition cursor-pointer">
-          Sipariş Sohbeti
-          <span id="activeOrderBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-amber-500 text-black text-[10px] font-extrabold">1</span>
-        </button>
-
-        <button type="button" onclick="openNotificationsModal()" class="relative p-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 transition cursor-pointer" title="Bildirim Kutusu">
-          <svg class="w-4 h-4 text-zinc-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
-          </svg>
-          <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-red-600 text-white text-[11px] font-black flex items-center justify-center shadow">0</span>
-        </button>
-
-        <div id="authArea" class="flex items-center gap-2">
-          <button type="button" onclick="openLoginModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:brightness-110 text-black text-xs sm:text-sm font-extrabold transition cursor-pointer">
-            Giriş Yap
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Ana İçerik -->
-  <main class="app-layer max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <section class="glass-panel rounded-2xl p-4 sm:p-5">
-      <div class="flex items-center justify-between gap-2 mb-4">
-        <h2 class="text-sm sm:text-base font-bold tracking-wide text-zinc-100">Oyun Kategorileri</h2>
-        <button type="button" onclick="resetFilters()" class="text-xs text-amber-400 hover:underline cursor-pointer">Tümünü Göster</button>
-      </div>
-
-      <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-
-      <div id="subcategoryBar" class="hidden mt-4 pt-4 border-t border-white/10">
-        <div class="text-xs text-zinc-400 mb-2.5">Alt Kategori Seç:</div>
-        <div id="subcategoryChips" class="flex flex-wrap gap-2"></div>
-      </div>
-    </section>
-
-    <section class="glass-panel rounded-2xl p-4 sm:p-6 min-h-[340px]">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-        <div>
-          <h1 id="listingsTitle" class="text-lg sm:text-xl font-black text-white">Güncel İlanlar • Roblox Aktif</h1>
-          <p id="listingsSubtitle" class="text-xs text-zinc-400 mt-0.5">İlan satın alındığında alan kişi ile özel sipariş sohbeti açılır.</p>
-        </div>
-        <span id="listingCount" class="text-xs px-3 py-1 rounded-full bg-zinc-900 border border-white/10 text-zinc-300">0 İlan</span>
-      </div>
-
-      <div id="listingsContainer"></div>
-    </section>
-  </main>
-
-  <!-- Giriş Modalı -->
-  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-panel rounded-2xl border border-white/15 max-w-md w-full p-5 sm:p-6 space-y-4 my-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base sm:text-lg font-extrabold text-white">ZYRE STORE Giriş</h3>
-        <button type="button" onclick="closeLoginModal()" class="text-zinc-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-zinc-950 border border-white/10 text-xs font-bold">
-        <button id="tabUserLogin" type="button" onclick="switchAuthTab('user')" class="py-2 rounded-lg bg-amber-500 text-black cursor-pointer">Gmail &amp; Şifre</button>
-        <button id="tabAdminLogin" type="button" onclick="switchAuthTab('admin')" class="py-2 rounded-lg text-zinc-300 hover:text-white cursor-pointer">Admin Girişi</button>
-      </div>
-
-      <form id="userAuthPanel" onsubmit="handleUserGmailPasswordAuth(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs text-zinc-300 mb-1">Gmail Adresiniz</label>
-          <input id="userGmailInput" type="email" maxlength="120" required placeholder="ornek@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-300 mb-1">Şifre Oluştur / Şifreniz</label>
-          <input id="userPasswordInput" type="password" maxlength="80" required minlength="4" placeholder="En az 4 karakter şifre belirleyin" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
-          <p class="text-[11px] text-zinc-400 mt-1">İlk kez giriyorsanız şifreniz oluşturulur; kayıtlı Gmail ise şifrenizle giriş yapılır.</p>
-        </div>
-
-        <div id="creatingBox" class="hidden py-4 text-center space-y-2.5">
-          <div id="creatingStatusLabel" class="text-sm font-bold text-amber-300">Hesap oluşturuluyor...</div>
-          <div class="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
-            <div id="creatingProgressBar" class="h-full w-0 bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-100"></div>
+<body oncontextmenu="return false;" class="bg-white text-zinc-950 antialiased selection:bg-zinc-900 selection:text-white">
+  <div class="min-h-screen bg-white flex flex-col justify-between">
+    <header class="w-full bg-white border-b border-zinc-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+        <a id="brand-home-link" href="index.html" class="flex items-center gap-3 text-left focus:outline-none group shrink-0">
+          <div class="flex flex-col leading-none">
+            <span class="brand-logo-text text-lg sm:text-xl tracking-[0.22em] font-medium text-black">ZYRE</span>
+            <span class="text-[10px] sm:text-[11px] tracking-[0.32em] font-normal text-zinc-700 mt-1">STORE</span>
           </div>
-          <div id="approvedBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">
-            <span>Onaylandı ✓</span>
-          </div>
-        </div>
-
-        <button id="userSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-black font-extrabold text-sm hover:brightness-110 transition cursor-pointer">
-          Şifre Oluştur ve Giriş Yap
-        </button>
-      </form>
-
-      <form id="adminAuthPanel" onsubmit="handleAdminLogin(event)" class="hidden space-y-3">
-        <div>
-          <label class="block text-xs text-zinc-300 mb-1">Admin Kullanıcı Adı</label>
-          <input id="adminUserInput" type="text" maxlength="50" required placeholder="admin" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-300 mb-1">Admin Şifresi</label>
-          <input id="adminPassInput" type="password" maxlength="80" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-black font-extrabold text-sm hover:brightness-110 transition cursor-pointer">
-          Admin Olarak Giriş Yap
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Admin İlan Ekleme Modalı -->
-  <div id="adminListingModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-panel rounded-2xl border border-white/15 max-w-lg w-full p-5 sm:p-6 space-y-4 my-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base sm:text-lg font-extrabold text-white">Net Fotoğraflı İlan Ekle (Admin)</h3>
-        <button type="button" onclick="closeAdminListingModal()" class="text-zinc-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
-      </div>
-
-      <form onsubmit="createListing(event)" class="space-y-3 text-xs sm:text-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-zinc-300 mb-1">Oyun Seç</label>
-            <select id="listingGameSelect" onchange="populateSubcategoriesForAdmin()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-white focus:outline-none focus:border-amber-400">
-              <option value="roblox">Roblox (Aktif)</option>
-              <option value="brawl-stars">Brawl Stars (Yakında)</option>
-              <option value="pubg">PUBG Mobile (Yakında)</option>
-              <option value="valorant">Valorant (Yakında)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-300 mb-1">Kategori Seç</label>
-            <select id="listingSubcategorySelect" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-white focus:outline-none focus:border-amber-400"></select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-zinc-300 mb-1">İlan Başlığı</label>
-          <input id="listingTitleInput" type="text" maxlength="120" required placeholder="Örn: 300 Robux Stok İlanı" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-white focus:outline-none focus:border-amber-400" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-zinc-300 mb-1">İndirimli Fiyat (₺)</label>
-            <input id="listingPriceInput" type="number" min="1" max="1000000" step="0.01" value="50" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-white focus:outline-none focus:border-amber-400" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-300 mb-1">Global Fiyat (₺)</label>
-            <input id="listingOldPriceInput" type="number" min="0" max="1000000" step="0.01" value="100" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-white focus:outline-none focus:border-amber-400" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-zinc-300 mb-1">Net Fotoğraf Seç (Cihazdan Galeri / Fotoğraf veya Link)</label>
-          <input id="listingFileInput" type="file" accept="image/*" onchange="handleListingPhotoFile(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-amber-500/20 file:text-amber-300 file:font-bold hover:file:bg-amber-500/30 cursor-pointer mb-2" />
-          <input id="listingPhotoUrlInput" type="text" required placeholder="Fotoğraf seçin veya güvenli görsel linki yapıştırın" class="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400" />
-          <div id="listingPhotoStatus" class="text-[11px] text-emerald-400 mt-1 hidden"></div>
-          <div id="listingPhotoPreviewWrap" class="hidden mt-2 rounded-xl overflow-hidden border border-white/10 h-44 bg-black/60 flex items-center justify-center p-2">
-            <img id="listingPhotoPreview" src="" alt="Önizleme" class="w-full h-full object-contain rounded-lg" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-zinc-300 mb-1">Açıklama</label>
-          <textarea id="listingDescInput" rows="2" maxlength="500" placeholder="Teslimat ve stok detayları..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400"></textarea>
-        </div>
-
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-600 text-black font-extrabold text-sm hover:brightness-110 transition cursor-pointer">
-          Net Fotoğraflı İlanı Yayınla
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Bakiye Yükleme Modalı -->
-  <div id="topupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-panel rounded-2xl border border-white/15 max-w-md w-full p-5 sm:p-6 space-y-4 my-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base sm:text-lg font-extrabold text-white">Bakiye Yükleme Seçenekleri</h3>
-        <button type="button" onclick="closeTopupModal()" class="text-zinc-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
-      </div>
-
-      <p class="text-xs text-zinc-400">Yöntemi seçin; size özel ödeme / kod bağlantısı oluşturulsun.</p>
-
-      <div class="grid grid-cols-2 gap-2.5 text-xs font-extrabold">
-        <button type="button" onclick="selectPaymentMethod('card')" id="payBtn-card"
-          class="p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer">
-          <div class="text-amber-300">Kredi Kartı</div>
-          <div class="text-[11px] font-normal text-zinc-400 mt-0.5">3D Secure Kart Ödemesi</div>
-        </button>
-
-        <button type="button" onclick="selectPaymentMethod('qr')" id="payBtn-qr"
-          class="p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer">
-          <div class="text-amber-300">Kare Kod (QR)</div>
-          <div class="text-[11px] font-normal text-zinc-400 mt-0.5">FAST / Mobil QR Ödeme</div>
-        </button>
-
-        <button type="button" onclick="selectPaymentMethod('googleplay')" id="payBtn-googleplay"
-          class="p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer">
-          <div class="text-amber-300">Google Play Code</div>
-          <div class="text-[11px] font-normal text-zinc-400 mt-0.5">Google Play Hediye Kodu</div>
-        </button>
-
-        <button type="button" onclick="selectPaymentMethod('apple')" id="payBtn-apple"
-          class="p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer">
-          <div class="text-amber-300">Apple Code</div>
-          <div class="text-[11px] font-normal text-zinc-400 mt-0.5">App Store &amp; iTunes Kodu</div>
-        </button>
-      </div>
-
-      <div id="paymentLinkBox" class="hidden p-3.5 rounded-xl bg-zinc-950 border border-amber-400/30 space-y-2.5 text-xs">
-        <div id="paymentMethodTitle" class="font-extrabold text-amber-300"></div>
-        <div id="paymentMethodDesc" class="text-zinc-300"></div>
-        <div class="flex items-center gap-2">
-          <input id="paymentGeneratedLink" type="text" readonly class="flex-1 px-3 py-2 rounded-lg bg-zinc-900 border border-white/10 text-xs text-emerald-300 select-all" />
-          <button type="button" onclick="copyPaymentLink()" class="px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs cursor-pointer">Kopyala</button>
-        </div>
-        <a id="paymentOpenAnchor" href="#" target="_blank" rel="noopener noreferrer"
-          class="block w-full text-center py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-black font-extrabold text-xs hover:brightness-110 transition">
-          Ödeme / Kod Bağlantısını Aç
         </a>
-      </div>
-    </div>
-  </div>
 
-  <!-- Bildirim Kutusu Modalı -->
-  <div id="notificationsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl border border-white/15 max-w-md w-full p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">Bildirim Kutusu</h3>
-        <button type="button" onclick="closeNotificationsModal()" class="text-zinc-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
-      </div>
-      <div id="notificationsList" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div>
-    </div>
-  </div>
-
-  <!-- Satın Alınan İlan Sipariş Sohbeti Modalı -->
-  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-panel rounded-2xl border border-amber-400/30 max-w-lg w-full p-5 space-y-4 my-auto">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-base sm:text-lg font-extrabold text-white">Sipariş Sohbeti (Alıcı &amp; Admin)</h3>
-          <p class="text-[11px] text-zinc-400">Bu sohbet yalnızca ilanı satın alan kişi ve yetkili admin içindir.</p>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="index.html" class="px-3 py-2 rounded-lg text-xs font-medium text-zinc-700 hover:text-zinc-950 bg-zinc-100 hover:bg-zinc-200 transition">
+            Ana Siteye Dön
+          </a>
+          <span id="admin-status-pill" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 text-white text-xs font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            Admin
+          </span>
+          <button id="open-admin-modal-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-950 bg-white hover:bg-zinc-100 border border-zinc-200 transition-colors cursor-pointer">
+            Admin Girişi
+          </button>
         </div>
-        <button type="button" onclick="closeOrderModal()" class="text-zinc-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
       </div>
-      <div id="orderContent" class="space-y-3 text-xs"></div>
+    </header>
+
+    <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 my-auto">
+      <section id="customer-form-view" class="max-w-lg mx-auto bg-white border border-zinc-200 rounded-2xl p-6 sm:p-8 shadow-sm fade-in">
+        <div class="flex items-center gap-3.5 pb-5 mb-6 border-b border-zinc-100">
+          <div class="w-12 h-12 rounded-xl bg-zinc-950 text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.62.71-1.16 1.87-1.02 2.98 1.07.08 2.17-.54 2.84-1.35z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-zinc-950">Apple Code Girişi</h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-700 text-[11px] font-medium border border-zinc-200">Apple Code</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-500 mt-0.5">Yüklemek istediğiniz bakiyeyi seçin, kodunuzu girip onaylayın.</p>
+          </div>
+        </div>
+
+        <form id="apple-code-form" class="space-y-5" novalidate>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-2">
+              Yüklenecek Bakiye Seçin (₺)
+            </label>
+            <div class="grid grid-cols-4 gap-2 mb-2.5">
+              <button type="button" data-amount="50" class="preset-amt-btn py-2 rounded-xl border border-zinc-950 bg-zinc-950 text-white text-xs font-semibold cursor-pointer">50 ₺</button>
+              <button type="button" data-amount="100" class="preset-amt-btn py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-800 text-xs font-semibold cursor-pointer">100 ₺</button>
+              <button type="button" data-amount="200" class="preset-amt-btn py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-800 text-xs font-semibold cursor-pointer">200 ₺</button>
+              <button type="button" data-amount="500" class="preset-amt-btn py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-800 text-xs font-semibold cursor-pointer">500 ₺</button>
+            </div>
+            <input
+              id="apple-amount-input"
+              type="number"
+              min="1"
+              max="100000"
+              step="0.01"
+              value="50"
+              placeholder="İstediğiniz bakiyeyi yazın (Örn: 150)"
+              class="w-full px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-semibold text-sm border border-zinc-300 focus:border-zinc-950 outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label for="apple-code-input" class="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-2">
+              Apple Code
+            </label>
+            <input
+              id="apple-code-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Apple Code kodunu girin (Örn: APL-8392-ZYRE)"
+              class="w-full px-4 py-3.5 rounded-xl bg-white text-zinc-950 placeholder-zinc-400 font-mono text-sm sm:text-base tracking-wider uppercase border border-zinc-300 focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 outline-none transition"
+            />
+          </div>
+
+          <label for="customer-confirm-checkbox" class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50 hover:bg-zinc-100/70 border border-zinc-200/90 cursor-pointer select-none transition-colors">
+            <input id="customer-confirm-checkbox" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-zinc-400 text-zinc-950 focus:ring-zinc-950 cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm text-zinc-700 leading-relaxed">
+              Girdiğim Apple Code kodunun ve seçtiğim bakiyenin doğru olduğunu kabul ediyorum.
+            </span>
+          </label>
+
+          <div id="customer-error-box" role="alert" class="hidden items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm">
+            <span id="customer-error-text">Lütfen geçerli bir Apple Code girin ve onay kutusunu işaretleyin.</span>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-zinc-950 hover:bg-zinc-800 active:scale-[0.99] text-white text-sm font-semibold transition cursor-pointer">
+            Kodu Gönder
+          </button>
+        </form>
+      </section>
+
+      <section id="customer-verification-view" class="hidden max-w-xl mx-auto bg-white border border-zinc-200 rounded-2xl p-6 sm:p-9 shadow-sm text-center fade-in">
+        <div class="relative w-16 h-16 mx-auto mb-5 flex items-center justify-center">
+          <span class="pulse-ring absolute inset-0 rounded-full bg-zinc-200"></span>
+          <div class="relative w-16 h-16 rounded-full bg-zinc-950 text-white flex items-center justify-center">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-700 mb-3">
+          Doğrulama Sürecinde
+        </span>
+
+        <h2 class="text-lg sm:text-xl font-semibold text-zinc-950 leading-snug">
+          Kodunuz doğrulanıyor, ekibimiz çalışıyor. Bu iş en az 1-2 saat sürebilir, aksi takdirde iade yapılır.
+        </h2>
+
+        <div class="mt-6 p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-left space-y-2 text-xs sm:text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-zinc-500">Gönderilen Apple Code:</span>
+            <span id="verified-code-display" class="font-mono font-semibold text-zinc-950 break-all text-right"></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-zinc-500">Seçilen Bakiye:</span>
+            <span id="verified-amount-display" class="font-semibold text-zinc-950"></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-zinc-500">Durum:</span>
+            <span id="verified-status-badge" class="font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs">
+              Doğrulanıyor
+            </span>
+          </div>
+        </div>
+
+        <div id="customer-approved-banner" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold space-y-2.5">
+          <div>Onaylandı! Bakiye başarıyla yüklendi, ana siteye aktarılıyorsunuz...</div>
+          <a href="index.html" class="inline-block px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition">
+            Hemen Ana Siteye Git
+          </a>
+        </div>
+
+        <button id="new-code-btn" type="button" class="mt-6 w-full py-3 px-4 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 text-xs sm:text-sm font-semibold border border-zinc-300 transition cursor-pointer">
+          Yeni Kod Gir
+        </button>
+      </section>
+
+      <section id="admin-panel-view" class="hidden max-w-3xl mx-auto bg-white border border-zinc-200 rounded-2xl p-6 sm:p-8 shadow-sm fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-zinc-200">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-semibold text-zinc-950">Admin Onay Paneli</h2>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-zinc-950 text-white text-[11px] font-medium">flex store1</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-500 mt-1">Gönderilen Apple Code ve bakiye taleplerini onaylayın.</p>
+          </div>
+
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <button id="admin-back-customer-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-700 hover:text-zinc-950 bg-zinc-100 hover:bg-zinc-200/80 transition cursor-pointer">
+              Müşteri Ekranı
+            </button>
+            <button id="admin-logout-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 transition cursor-pointer">
+              Çıkış Yap
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-toast-banner" class="hidden mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium items-center gap-2">
+          <span id="admin-toast-text">Bakiye başarıyla yüklendi</span>
+        </div>
+
+        <div id="admin-codes-list" class="space-y-3"></div>
+      </section>
+    </main>
+
+    <footer class="w-full bg-white border-t border-zinc-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+        <span>© <span id="footer-year">2026</span> ZYRE STORE</span>
+        <span>Apple Code Doğrulama ve Admin Onay Sistemi</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bg-white border border-zinc-200 rounded-2xl p-6 shadow-xl fade-in">
+      <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-zinc-100">
+        <div>
+          <h3 class="text-base sm:text-lg font-semibold text-zinc-950">Admin Girişi</h3>
+          <p class="text-xs text-zinc-500 mt-0.5">Yalnızca yetkili admin hesabı kod onaylayabilir.</p>
+        </div>
+        <button id="close-admin-modal-btn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition cursor-pointer">&times;</button>
+      </div>
+
+      <form id="admin-login-form" class="space-y-4" novalidate>
+        <div>
+          <label for="admin-username-input" class="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-1.5">Kullanıcı Adı</label>
+          <input id="admin-username-input" type="text" autocomplete="username" placeholder="Admin kullanıcı adını girin" class="w-full px-3.5 py-2.5 rounded-xl bg-white text-zinc-950 placeholder-zinc-400 text-sm border border-zinc-300 focus:border-zinc-950 outline-none transition" />
+        </div>
+
+        <div>
+          <label for="admin-password-input" class="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-1.5">Şifre</label>
+          <input id="admin-password-input" type="password" autocomplete="current-password" placeholder="Şifreyi girin" class="w-full px-3.5 py-2.5 rounded-xl bg-white text-zinc-950 placeholder-zinc-400 text-sm border border-zinc-300 focus:border-zinc-950 outline-none transition" />
+        </div>
+
+        <div id="admin-login-error" role="alert" class="hidden items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+          <span id="admin-login-error-text">Yetkisiz hesap!</span>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end gap-2.5">
+          <button id="cancel-admin-modal-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-700 hover:bg-zinc-100 border border-zinc-200 transition cursor-pointer">İptal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-zinc-950 hover:bg-zinc-800 transition cursor-pointer">Giriş Yap</button>
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
-    // --- F12 & İnceleme Engeli ---
-    (function initDevtoolsGuard() {
-      document.addEventListener("keydown", (e) => {
-        const key = (e.key || "").toLowerCase();
+    (function () {
+      'use strict';
+
+      // F12 & İnceleme Engeli
+      document.addEventListener('keydown', function (e) {
+        const key = (e.key || '').toLowerCase();
         if (
-          e.key === "F12" ||
-          key === "f12" ||
-          ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c", "k"].includes(key)) ||
-          ((e.ctrlKey || e.metaKey) && ["u", "s"].includes(key))
+          e.key === 'F12' ||
+          key === 'f12' ||
+          ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c', 'k'].includes(key)) ||
+          ((e.ctrlKey || e.metaKey) && ['u', 's'].includes(key))
         ) {
           e.preventDefault();
           e.stopPropagation();
-          showToast("İnceleme / geliştirici kısayolu engellendi.", "error");
           return false;
         }
       });
-    })();
 
-    const SHARED_CLOUD_DB_URL = "";
-    const ADMIN_CREDENTIALS = { user: "admin", pass: "zyre2026" };
-    const ONE_HOUR_MS = 60 * 60 * 1000;
+      const footerYear = document.getElementById('footer-year');
+      if (footerYear) footerYear.textContent = String(new Date().getFullYear());
 
-    function createRobuxStockArtwork(amount, accentHex, secondaryHex) {
-      const safeNum = Number(amount) || 100;
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
-          <defs>
-            <linearGradient id="bg_${safeNum}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#09090f"/>
-              <stop offset="55%" stop-color="#171324"/>
-              <stop offset="100%" stop-color="#090a0d"/>
-            </linearGradient>
-            <radialGradient id="glow_${safeNum}" cx="50%" cy="48%" r="55%">
-              <stop offset="0%" stop-color="${accentHex}" stop-opacity="0.34"/>
-              <stop offset="100%" stop-color="${accentHex}" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="goldText_${safeNum}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#fff6cc"/>
-              <stop offset="50%" stop-color="${accentHex}"/>
-              <stop offset="100%" stop-color="${secondaryHex}"/>
-            </linearGradient>
-          </defs>
-          <rect width="800" height="450" fill="url(#bg_${safeNum})"/>
-          <circle cx="400" cy="225" r="240" fill="url(#glow_${safeNum})"/>
-          <path d="M0 95 L800 35" stroke="${accentHex}" stroke-opacity="0.14" stroke-width="2"/>
-          <path d="M0 365 L800 305" stroke="${accentHex}" stroke-opacity="0.14" stroke-width="2"/>
-          <rect x="28" y="24" width="744" height="402" rx="28" fill="none" stroke="${accentHex}" stroke-opacity="0.35" stroke-width="2.5"/>
+      const ADMIN_USER = 'flex store1';
+      const ADMIN_PASS = 'admin';
 
-          <!-- Roblox Resmi Tilted Square Sembolü -->
-          <g transform="translate(175, 225)">
-            <g transform="rotate(14)">
-              <rect x="-74" y="-74" width="148" height="148" rx="20" fill="none" stroke="url(#goldText_${safeNum})" stroke-width="22"/>
-              <rect x="-24" y="-24" width="48" height="48" rx="7" fill="url(#goldText_${safeNum})"/>
-            </g>
-          </g>
-
-          <!-- Sağ Taraf Fon Yazısı: Örn. 300 ROBUX -->
-          <text x="310" y="138" fill="${accentHex}" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="5">ROBLOX STOK • AKTİF</text>
-          <text x="305" y="245" fill="url(#goldText_${safeNum})" font-family="system-ui, -apple-system, sans-serif" font-size="78" font-weight="900" letter-spacing="2">${safeNum} ROBUX</text>
-          <rect x="310" y="274" width="290" height="44" rx="12" fill="#000000" fill-opacity="0.65" stroke="${accentHex}" stroke-opacity="0.5" stroke-width="1.5"/>
-          <text x="328" y="302" fill="#6ee7b7" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="800">GLOBAL FİYATTAN 50 ₺ UCUZ</text>
-          <text x="310" y="352" fill="#d4d4d8" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700">Satın Alınca Özel Sipariş Sohbeti Açılır</text>
-        </svg>
-      `;
-      return "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
-    }
-
-    const ROBLOX_SYMBOL_SVG = `<svg viewBox="0 0 64 64" class="w-8 h-8" fill="none"><rect x="14" y="10" width="38" height="38" rx="7" transform="rotate(14 14 10)" stroke="#F5C451" stroke-width="5.5"/><rect x="25" y="25" width="14" height="14" rx="2.5" transform="rotate(14 25 25)" fill="#F5C451"/></svg>`;
-
-    const CATEGORIES = [
-      {
-        id: "roblox",
-        name: "Roblox",
-        comingSoon: false,
-        subcategories: ["Robux", "Hesap", "İtem", "Petler", "Gamepass"],
-        svg: ROBLOX_SYMBOL_SVG
-      },
-      {
-        id: "brawl-stars",
-        name: "Brawl Stars",
-        comingSoon: true,
-        subcategories: ["Hesap", "Elmas", "Brawl Pass", "Kupa / Rank"],
-        svg: `<svg viewBox="0 0 64 64" class="w-8 h-8" fill="none"><circle cx="32" cy="32" r="22" stroke="#9ca3af" stroke-width="4"/><path d="M22 22L42 42M42 22L22 42" stroke="#9ca3af" stroke-width="4.5" stroke-linecap="round"/></svg>`
-      },
-      {
-        id: "pubg",
-        name: "PUBG Mobile",
-        comingSoon: true,
-        subcategories: ["Hesap", "UC", "Set / Kostüm", "Silah Deseni"],
-        svg: `<svg viewBox="0 0 64 64" class="w-8 h-8" fill="none"><path d="M16 20L32 12L48 20V34C48 44 32 52 32 52C32 52 16 44 16 34V20Z" stroke="#9ca3af" stroke-width="4"/><path d="M24 31H40M32 23V39" stroke="#9ca3af" stroke-width="3.5" stroke-linecap="round"/></svg>`
-      },
-      {
-        id: "valorant",
-        name: "Valorant",
-        comingSoon: true,
-        subcategories: ["Hesap", "VP", "Bıçak / Skin"],
-        svg: `<svg viewBox="0 0 64 64" class="w-8 h-8" fill="none"><path d="M12 16L32 48H22L12 32V16ZM52 16L32 48H42L52 32V16Z" fill="#9ca3af"/></svg>`
+      function loadSubmissions() {
+        try {
+          const raw = localStorage.getItem('zyre_apple_submissions_v1');
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (e) {}
+        return [{ id: 'sub-demo-1', code: 'APL-7410-ZYRE', amount: 50, status: 'pending', createdAt: 'Bugün' }];
       }
-    ];
 
-    const DEFAULT_ROBUX_LISTINGS = [
-      {
-        id: "rb_stock_100",
-        game: "roblox",
-        subcategory: "Robux",
-        title: "100 Robux Stok İlanı",
-        price: 50,
-        oldPrice: 100,
-        image: createRobuxStockArtwork(100, "#f5c451", "#d97706"),
-        description: "Global fiyatından 50 ₺ düşük 100 Robux stok. Satın alınca sipariş sohbetinden teslim edilir.",
-        createdAt: 1733770004000
-      },
-      {
-        id: "rb_stock_200",
-        game: "roblox",
-        subcategory: "Robux",
-        title: "200 Robux Stok İlanı",
-        price: 130,
-        oldPrice: 180,
-        image: createRobuxStockArtwork(200, "#fbbf24", "#ea580c"),
-        description: "Global fiyatından 50 ₺ düşük 200 Robux stok. Satın alınca sipariş sohbetinden teslim edilir.",
-        createdAt: 1733770003000
-      },
-      {
-        id: "rb_stock_300",
-        game: "roblox",
-        subcategory: "Robux",
-        title: "300 Robux Stok İlanı",
-        price: 200,
-        oldPrice: 250,
-        image: createRobuxStockArtwork(300, "#f59e0b", "#b45309"),
-        description: "Global fiyatından 50 ₺ düşük 300 Robux stok. Satın alınca sipariş sohbetinden teslim edilir.",
-        createdAt: 1733770002000
-      },
-      {
-        id: "rb_stock_500",
-        game: "roblox",
-        subcategory: "Robux",
-        title: "500 Robux Stok İlanı",
-        price: 330,
-        oldPrice: 380,
-        image: createRobuxStockArtwork(500, "#fde047", "#d97706"),
-        description: "Global fiyatından 50 ₺ düşük 500 Robux stok. Satın alınca sipariş sohbetinden teslim edilir.",
-        createdAt: 1733770001000
+      function saveSubmissions() {
+        try {
+          localStorage.setItem('zyre_apple_submissions_v1', JSON.stringify(state.submissions));
+        } catch (e) {}
       }
-    ];
 
-    function isAdminSession() {
-      return Boolean(state.session && state.session.type === "admin");
-    }
+      function creditMainSiteBalance(amount) {
+        const addVal = Number(amount || 0);
+        if (addVal <= 0) return;
+        try {
+          const rawSession = localStorage.getItem('zyre_session_v5');
+          const session = rawSession ? JSON.parse(rawSession) : null;
+          const rawUsers = localStorage.getItem('zyre_users_v5');
+          const users = rawUsers ? JSON.parse(rawUsers) : {};
 
-    function isSafeImageSrc(src) {
-      if (!src || typeof src !== "string") return false;
-      const trimmed = src.trim();
-      if (trimmed.startsWith("data:image/")) {
-        return /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(trimmed);
-      }
-      try {
-        const u = new URL(trimmed);
-        return u.protocol === "https:" || u.protocol === "http:";
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function readStorageRaw(key) {
-      try {
-        const ls = localStorage.getItem(key);
-        if (ls !== null && ls !== "") return ls;
-      } catch (e) {}
-      return null;
-    }
-
-    function writeStorageRaw(key, valueStr) {
-      try {
-        localStorage.setItem(key, valueStr);
-      } catch (e) {}
-    }
-
-    function parseJsonSafe(raw, fallback) {
-      if (!raw) return fallback;
-      try {
-        return JSON.parse(raw);
-      } catch (e) {
-        return fallback;
-      }
-    }
-
-    const storedListings = parseJsonSafe(readStorageRaw("zyre_listings_v5"), null);
-
-    const state = {
-      users: parseJsonSafe(readStorageRaw("zyre_users_v5"), {}),
-      session: parseJsonSafe(readStorageRaw("zyre_session_v5"), null),
-      listings: Array.isArray(storedListings) && storedListings.length > 0 ? storedListings : DEFAULT_ROBUX_LISTINGS,
-      selectedGame: "roblox",
-      selectedSubcategory: null,
-      notifications: parseJsonSafe(readStorageRaw("zyre_notifications_v5"), []),
-      orders: parseJsonSafe(readStorageRaw("zyre_orders_v5"), []),
-      activeOrderId: null
-    };
-
-    function saveState() {
-      writeStorageRaw("zyre_users_v5", JSON.stringify(state.users));
-      writeStorageRaw("zyre_session_v5", JSON.stringify(state.session));
-      writeStorageRaw("zyre_listings_v5", JSON.stringify(state.listings));
-      writeStorageRaw("zyre_notifications_v5", JSON.stringify(state.notifications));
-      writeStorageRaw("zyre_orders_v5", JSON.stringify(state.orders));
-    }
-
-    function showToast(msg, type = "info") {
-      const container = document.getElementById("toastContainer");
-      const el = document.createElement("div");
-      const colors = {
-        info: "bg-zinc-900 border-amber-400/40 text-amber-200",
-        success: "bg-emerald-950/95 border-emerald-400/50 text-emerald-200",
-        error: "bg-red-950/95 border-red-400/50 text-red-200"
-      };
-      el.className = `px-4 py-3 rounded-xl border text-xs font-bold shadow-xl transition ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 3500);
-    }
-
-    function formatTL(val) {
-      return Number(val || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    // --- Kar Yağışı ---
-    (function initSnow() {
-      const canvas = document.getElementById("snowCanvas");
-      const ctx = canvas.getContext("2d");
-      let w = (canvas.width = window.innerWidth);
-      let h = (canvas.height = window.innerHeight);
-
-      const flakes = Array.from({ length: 80 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 2.4 + 0.8,
-        vy: Math.random() * 1.1 + 0.4,
-        vx: (Math.random() - 0.5) * 0.6,
-        alpha: Math.random() * 0.65 + 0.25,
-        gold: Math.random() < 0.25
-      }));
-
-      window.addEventListener("resize", () => {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      });
-
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        for (const f of flakes) {
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = f.gold
-            ? `rgba(245, 196, 81, ${f.alpha})`
-            : `rgba(255, 255, 255, ${f.alpha})`;
-          ctx.fill();
-
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(f.y * 0.01) * 0.25;
-
-          if (f.y > h + 6) {
-            f.y = -6;
-            f.x = Math.random() * w;
+          if (session && session.type === 'user' && session.email) {
+            const prev = users[session.email] ? Number(users[session.email].balance || 0) : Number(session.balance || 0);
+            const next = Number((prev + addVal).toFixed(2));
+            users[session.email] = {
+              ...(users[session.email] || {}),
+              balance: next
+            };
+            session.balance = next;
+            localStorage.setItem('zyre_users_v5', JSON.stringify(users));
+            localStorage.setItem('zyre_session_v5', JSON.stringify(session));
+          } else {
+            const pendingBal = Number(localStorage.getItem('zyre_pending_apple_credit_v1') || 0);
+            localStorage.setItem('zyre_pending_apple_credit_v1', String(Number((pendingBal + addVal).toFixed(2))));
+            if (session) {
+              session.balance = Number((Number(session.balance || 0) + addVal).toFixed(2));
+              localStorage.setItem('zyre_session_v5', JSON.stringify(session));
+            }
           }
-          if (f.x > w + 6) f.x = -6;
-          if (f.x < -6) f.x = w + 6;
-        }
-        requestAnimationFrame(draw);
+        } catch (e) {}
       }
-      draw();
-    })();
 
-    // --- Kategoriler ---
-    function renderCategories() {
-      const grid = document.getElementById("categoryGrid");
-      grid.innerHTML = CATEGORIES.map((cat) => {
-        if (cat.comingSoon) {
-          return `
-            <div onclick="showToast('${escapeHtml(cat.name)} yakında aktif olacak.', 'info')"
-              class="relative flex items-center justify-between gap-3 p-3.5 rounded-xl border border-white/10 bg-zinc-950/80 opacity-65 cursor-not-allowed select-none overflow-hidden">
-              <div class="soon-strike-line"></div>
-              <div class="relative z-10 flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center shrink-0">
-                  ${cat.svg}
-                </div>
-                <div>
-                  <div class="text-sm font-extrabold text-zinc-400 line-through decoration-red-400/80">${escapeHtml(cat.name)}</div>
-                  <div class="text-[11px] text-zinc-500">Bakımda</div>
-                </div>
-              </div>
-              <span class="relative z-10 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-black tracking-wider uppercase shrink-0">
-                YAKINDA
-              </span>
-            </div>
-          `;
-        }
-
-        const active = state.selectedGame === cat.id;
-        return `
-          <button type="button" onclick="selectGame('${escapeHtml(cat.id)}')"
-            class="relative flex items-center justify-between gap-3 p-3.5 rounded-xl border text-left transition cursor-pointer overflow-hidden ${
-              active
-                ? "bg-amber-500/15 border-amber-400 shadow-lg"
-                : "bg-zinc-900/70 hover:bg-zinc-900 border-white/10"
-            }">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl bg-black/75 border border-amber-400/30 flex items-center justify-center shrink-0">
-                ${cat.svg}
-              </div>
-              <div>
-                <div class="text-sm font-extrabold text-white">${escapeHtml(cat.name)}</div>
-                <div class="text-[11px] text-emerald-400 font-semibold">Aktif • 100-500 Robux Stok</div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-black">AKTİF</span>
-          </button>
-        `;
-      }).join("");
-
-      const subBar = document.getElementById("subcategoryBar");
-      const subChips = document.getElementById("subcategoryChips");
-      const currentGameObj = CATEGORIES.find((c) => c.id === state.selectedGame && !c.comingSoon);
-
-      if (currentGameObj) {
-        subBar.classList.remove("hidden");
-        subChips.innerHTML = currentGameObj.subcategories
-          .map((sub) => {
-            const isSub = state.selectedSubcategory === sub;
-            return `
-              <button type="button" onclick="selectSubcategory('${escapeHtml(sub)}')"
-                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                  isSub
-                    ? "bg-amber-500 text-black border-amber-400"
-                    : "bg-zinc-900 text-zinc-200 border-white/10 hover:border-amber-400/50"
-                }">
-                ${escapeHtml(sub)}
-              </button>
-            `;
-          })
-          .join("");
-      } else {
-        subBar.classList.add("hidden");
-        subChips.innerHTML = "";
+      function formatTL(val) {
+        return Number(val || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
       }
-    }
 
-    function selectGame(gameId) {
-      const cat = CATEGORIES.find((c) => c.id === gameId);
-      if (!cat || cat.comingSoon) {
-        showToast(`${cat ? cat.name : "Bu kategori"} yakında eklenecek.`, "info");
-        return;
-      }
-      state.selectedGame = gameId;
-      state.selectedSubcategory = null;
-      renderCategories();
-      renderListings();
-    }
+      const state = {
+        isAdmin: false,
+        activeCustomerSubmissionId: null,
+        submissions: loadSubmissions()
+      };
 
-    function selectSubcategory(sub) {
-      state.selectedSubcategory = state.selectedSubcategory === sub ? null : sub;
-      renderCategories();
-      renderListings();
-    }
+      const customerFormView = document.getElementById('customer-form-view');
+      const customerVerificationView = document.getElementById('customer-verification-view');
+      const adminPanelView = document.getElementById('admin-panel-view');
+      const appleCodeForm = document.getElementById('apple-code-form');
+      const appleAmountInput = document.getElementById('apple-amount-input');
+      const appleCodeInput = document.getElementById('apple-code-input');
+      const customerConfirmCheckbox = document.getElementById('customer-confirm-checkbox');
+      const customerErrorBox = document.getElementById('customer-error-box');
+      const customerErrorText = document.getElementById('customer-error-text');
+      const verifiedCodeDisplay = document.getElementById('verified-code-display');
+      const verifiedAmountDisplay = document.getElementById('verified-amount-display');
+      const verifiedStatusBadge = document.getElementById('verified-status-badge');
+      const customerApprovedBanner = document.getElementById('customer-approved-banner');
+      const newCodeBtn = document.getElementById('new-code-btn');
+      const openAdminModalBtn = document.getElementById('open-admin-modal-btn');
+      const adminStatusPill = document.getElementById('admin-status-pill');
+      const adminLoginModal = document.getElementById('admin-login-modal');
+      const closeAdminModalBtn = document.getElementById('close-admin-modal-btn');
+      const cancelAdminModalBtn = document.getElementById('cancel-admin-modal-btn');
+      const adminLoginForm = document.getElementById('admin-login-form');
+      const adminUsernameInput = document.getElementById('admin-username-input');
+      const adminPasswordInput = document.getElementById('admin-password-input');
+      const adminLoginError = document.getElementById('admin-login-error');
+      const adminLoginErrorText = document.getElementById('admin-login-error-text');
+      const adminCodesList = document.getElementById('admin-codes-list');
+      const adminLogoutBtn = document.getElementById('admin-logout-btn');
+      const adminBackCustomerBtn = document.getElementById('admin-back-customer-btn');
+      const adminToastBanner = document.getElementById('admin-toast-banner');
+      const adminToastText = document.getElementById('admin-toast-text');
 
-    function resetFilters() {
-      state.selectedGame = "roblox";
-      state.selectedSubcategory = null;
-      renderCategories();
-      renderListings();
-    }
-
-    // --- İlanlar ---
-    function renderListings() {
-      const container = document.getElementById("listingsContainer");
-      const countEl = document.getElementById("listingCount");
-      const titleEl = document.getElementById("listingsTitle");
-
-      const gameObj = CATEGORIES.find((c) => c.id === state.selectedGame) || CATEGORIES[0];
-      titleEl.textContent = `${gameObj.name}${state.selectedSubcategory ? " • " + state.selectedSubcategory : " • Stok İlanları"}`;
-
-      const filtered = state.listings.filter((item) => {
-        if (!item || !item.title) return false;
-        const cat = CATEGORIES.find((c) => c.id === item.game);
-        if (!cat || cat.comingSoon) return false;
-        if (state.selectedGame && item.game !== state.selectedGame) return false;
-        if (state.selectedSubcategory && item.subcategory !== state.selectedSubcategory) return false;
-        return true;
+      document.querySelectorAll('.preset-amt-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const amt = btn.getAttribute('data-amount') || '50';
+          if (appleAmountInput) appleAmountInput.value = amt;
+          document.querySelectorAll('.preset-amt-btn').forEach(function (b) {
+            b.className = 'preset-amt-btn py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-800 text-xs font-semibold cursor-pointer';
+          });
+          btn.className = 'preset-amt-btn py-2 rounded-xl border border-zinc-950 bg-zinc-950 text-white text-xs font-semibold cursor-pointer';
+        });
       });
 
-      countEl.textContent = `${filtered.length} İlan`;
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="py-14 px-4 text-center space-y-2 border border-dashed border-white/10 rounded-2xl bg-black/30">
-            <div class="text-sm font-bold text-zinc-200">Bu filtrede ilan bulunmuyor.</div>
-            <p class="text-xs text-zinc-400">Robux stok ilanlarını görmek için "Robux" alt kategorisini seçin veya tümünü gösterin.</p>
-          </div>
-        `;
-        return;
+      function showCustomerError(message) {
+        if (!customerErrorBox || !customerErrorText) return;
+        customerErrorText.textContent = message;
+        customerErrorBox.classList.remove('hidden');
+        customerErrorBox.classList.add('flex');
       }
 
-      container.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          ${filtered
-            .map((item) => {
-              const gObj = CATEGORIES.find((c) => c.id === item.game) || { name: item.game };
-              const adminView = isAdminSession();
-              const displayPhoto = isSafeImageSrc(item.image) ? item.image : "";
-              const savedAmount = item.oldPrice > item.price ? (item.oldPrice - item.price) : 0;
-
-              return `
-                <div class="rounded-2xl bg-zinc-950/90 border border-white/10 overflow-hidden flex flex-col justify-between hover:border-amber-400/40 transition">
-                  <div>
-                    <div class="h-44 bg-black relative overflow-hidden flex items-center justify-center p-2">
-                      ${
-                        displayPhoto
-                          ? `<img src="${escapeHtml(displayPhoto)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-contain rounded-lg" />`
-                          : `<span class="text-xs text-zinc-500">Görsel Yok</span>`
-                      }
-                      <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/80 border border-white/10 text-[11px] font-bold text-amber-300">
-                        ${escapeHtml(gObj.name)} • ${escapeHtml(item.subcategory)}
-                      </span>
-                      ${
-                        savedAmount > 0
-                          ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-emerald-600/90 text-white text-[10px] font-black">-${formatTL(savedAmount)}</span>`
-                          : ""
-                      }
-                    </div>
-                    <div class="p-4 space-y-1.5">
-                      <h3 class="font-extrabold text-sm sm:text-base text-white line-clamp-1">${escapeHtml(item.title)}</h3>
-                      <p class="text-xs text-zinc-400 line-clamp-2">${escapeHtml(item.description || "Güvenli teslimat.")}</p>
-                    </div>
-                  </div>
-                  <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-white/5">
-                    <div>
-                      ${
-                        item.oldPrice > item.price
-                          ? `<div class="text-[11px] line-through text-zinc-500">Global: ${formatTL(item.oldPrice)}</div>`
-                          : ""
-                      }
-                      <div class="text-base font-black text-emerald-400">${formatTL(item.price)}</div>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                      ${
-                        adminView
-                          ? `<button type="button" onclick="deleteListing('${escapeHtml(item.id)}')" class="px-2.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-bold cursor-pointer">Sil</button>`
-                          : ""
-                      }
-                      <button type="button" onclick="buyListing('${escapeHtml(item.id)}')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:brightness-110 text-black font-extrabold text-xs transition cursor-pointer">
-                        Satın Al
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              `;
-            })
-            .join("")}
-        </div>
-      `;
-    }
-
-    function getVisibleNotifications() {
-      if (isAdminSession()) {
-        return state.notifications.filter((n) => n.targetRole === "admin");
+      function hideCustomerError() {
+        if (!customerErrorBox) return;
+        customerErrorBox.classList.add('hidden');
+        customerErrorBox.classList.remove('flex');
       }
-      if (state.session && state.session.type === "user") {
-        return state.notifications.filter(
-          (n) => n.targetRole === "user" && n.targetEmail === state.session.email
-        );
+
+      function showAdminLoginError(message) {
+        if (!adminLoginError || !adminLoginErrorText) return;
+        adminLoginErrorText.textContent = message;
+        adminLoginError.classList.remove('hidden');
+        adminLoginError.classList.add('flex');
       }
-      return [];
-    }
 
-    function syncHeaderUI() {
-      const authArea = document.getElementById("authArea");
-      const balanceDisplay = document.getElementById("balanceDisplay");
-      const adminAddBtn = document.getElementById("adminAddBtn");
-      const notifBadge = document.getElementById("notifBadge");
-      const activeOrderBadge = document.getElementById("activeOrderBadge");
+      function hideAdminLoginError() {
+        if (!adminLoginError) return;
+        adminLoginError.classList.add('hidden');
+        adminLoginError.classList.remove('flex');
+      }
 
-      if (!state.session) {
-        balanceDisplay.textContent = "0,00 ₺";
-        adminAddBtn.classList.add("hidden");
-        authArea.innerHTML = `
-          <button type="button" onclick="openLoginModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:brightness-110 text-black text-xs sm:text-sm font-extrabold transition cursor-pointer">
-            Giriş Yap
-          </button>
-        `;
-      } else {
-        const currentBal =
-          state.session.type === "user" && state.users[state.session.email]
-            ? state.users[state.session.email].balance
-            : state.session.balance || 0;
-        balanceDisplay.textContent = formatTL(currentBal);
+      function syncCustomerVerificationView() {
+        state.submissions = loadSubmissions();
+        const activeSub = state.submissions.find(function (item) {
+          return item.id === state.activeCustomerSubmissionId;
+        });
+        if (!activeSub) return;
 
-        if (isAdminSession()) {
-          adminAddBtn.classList.remove("hidden");
+        if (verifiedCodeDisplay) verifiedCodeDisplay.textContent = activeSub.code;
+        if (verifiedAmountDisplay) verifiedAmountDisplay.textContent = formatTL(activeSub.amount);
+
+        if (activeSub.status === 'approved') {
+          if (verifiedStatusBadge) {
+            verifiedStatusBadge.textContent = 'Onaylandı • Bakiye Yüklendi';
+            verifiedStatusBadge.className = 'font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full text-xs';
+          }
+          if (customerApprovedBanner) {
+            customerApprovedBanner.classList.remove('hidden');
+          }
+          setTimeout(function () {
+            if (!state.isAdmin && activeSub.status === 'approved') {
+              window.location.href = 'index.html';
+            }
+          }, 1200);
         } else {
-          adminAddBtn.classList.add("hidden");
+          if (verifiedStatusBadge) {
+            verifiedStatusBadge.textContent = 'Doğrulanıyor';
+            verifiedStatusBadge.className = 'font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs';
+          }
+          if (customerApprovedBanner) customerApprovedBanner.classList.add('hidden');
         }
-        const label = isAdminSession() ? "Admin" : state.session.email;
-        authArea.innerHTML = `
-          <span class="hidden md:inline text-xs text-zinc-300 font-semibold max-w-[140px] truncate">${escapeHtml(label)}</span>
-          <button type="button" onclick="logoutSession()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-bold text-zinc-200 cursor-pointer">
-            Çıkış
-          </button>
-        `;
       }
 
-      const visibleNotifs = getVisibleNotifications();
-      const unreadNotifs = visibleNotifs.filter((n) => !n.read).length;
-      if (unreadNotifs > 0) {
-        notifBadge.textContent = String(unreadNotifs);
-        notifBadge.classList.remove("hidden");
-      } else {
-        notifBadge.classList.add("hidden");
+      function showView(viewName) {
+        if (customerFormView) customerFormView.classList.add('hidden');
+        if (customerVerificationView) customerVerificationView.classList.add('hidden');
+        if (adminPanelView) adminPanelView.classList.add('hidden');
+
+        if (viewName === 'admin') {
+          if (!state.isAdmin) {
+            openAdminModal();
+            if (state.activeCustomerSubmissionId && customerVerificationView) {
+              syncCustomerVerificationView();
+              customerVerificationView.classList.remove('hidden');
+            } else if (customerFormView) {
+              customerFormView.classList.remove('hidden');
+            }
+            return;
+          }
+          if (adminPanelView) {
+            adminPanelView.classList.remove('hidden');
+            renderAdminSubmissions();
+          }
+        } else if (viewName === 'verification' && state.activeCustomerSubmissionId) {
+          syncCustomerVerificationView();
+          if (customerVerificationView) customerVerificationView.classList.remove('hidden');
+        } else {
+          if (customerFormView) customerFormView.classList.remove('hidden');
+        }
       }
 
-      const userOrders = isAdminSession()
-        ? state.orders
-        : state.session
-        ? state.orders.filter((o) => o.buyerEmail === state.session.email)
-        : [];
-      const activeOrders = userOrders.filter((o) => o.status === "active").length;
-      if (activeOrders > 0) {
-        activeOrderBadge.textContent = String(activeOrders);
-        activeOrderBadge.classList.remove("hidden");
-      } else {
-        activeOrderBadge.classList.add("hidden");
-      }
-    }
+      function renderAdminSubmissions() {
+        if (!adminCodesList) return;
+        adminCodesList.innerHTML = '';
 
-    function logoutSession() {
-      state.session = null;
-      saveState();
-      syncHeaderUI();
-      renderListings();
-      showToast("Çıkış yapıldı.", "info");
-    }
-
-    // --- Giriş ---
-    function openLoginModal() {
-      document.getElementById("loginModal").classList.remove("hidden");
-      switchAuthTab("user");
-      document.getElementById("creatingBox").classList.add("hidden");
-      document.getElementById("userSubmitBtn").disabled = false;
-    }
-
-    function closeLoginModal() {
-      document.getElementById("loginModal").classList.add("hidden");
-    }
-
-    function switchAuthTab(tab) {
-      const uBtn = document.getElementById("tabUserLogin");
-      const aBtn = document.getElementById("tabAdminLogin");
-      const uPanel = document.getElementById("userAuthPanel");
-      const aPanel = document.getElementById("adminAuthPanel");
-
-      if (tab === "user") {
-        uBtn.className = "py-2 rounded-lg bg-amber-500 text-black cursor-pointer";
-        aBtn.className = "py-2 rounded-lg text-zinc-300 hover:text-white cursor-pointer";
-        uPanel.classList.remove("hidden");
-        aPanel.classList.add("hidden");
-      } else {
-        aBtn.className = "py-2 rounded-lg bg-amber-500 text-black cursor-pointer";
-        uBtn.className = "py-2 rounded-lg text-zinc-300 hover:text-white cursor-pointer";
-        aPanel.classList.remove("hidden");
-        uPanel.classList.add("hidden");
-      }
-    }
-
-    function handleUserGmailPasswordAuth(e) {
-      e.preventDefault();
-      const email = document.getElementById("userGmailInput").value.trim().toLowerCase();
-      const password = document.getElementById("userPasswordInput").value;
-
-      if (!email || !email.endsWith("@gmail.com")) {
-        showToast("Geçerli bir @gmail.com adresi girin.", "error");
-        return;
-      }
-      if (!password || password.length < 4) {
-        showToast("Şifre en az 4 karakter olmalıdır.", "error");
-        return;
-      }
-
-      const existing = state.users[email];
-      if (existing) {
-        if (existing.password !== password) {
-          showToast("Bu Gmail adresi için şifre hatalı!", "error");
+        if (state.submissions.length === 0) {
+          const emptyEl = document.createElement('div');
+          emptyEl.className = 'p-6 rounded-xl border border-zinc-200 bg-zinc-50 text-center text-xs sm:text-sm text-zinc-500';
+          emptyEl.textContent = 'Henüz gönderilmiş Apple Code bulunmuyor.';
+          adminCodesList.appendChild(emptyEl);
           return;
         }
-        state.session = {
-          type: "user",
-          email,
-          balance: Number(existing.balance || 0)
-        };
-        saveState();
-        syncHeaderUI();
-        closeLoginModal();
-        showToast("Giriş yapıldı!", "success");
-        return;
-      }
 
-      state.users[email] = { password, balance: 0 };
-      state.session = { type: "user", email, balance: 0 };
+        state.submissions.forEach(function (item) {
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-xl border border-zinc-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4';
 
-      const creatingBox = document.getElementById("creatingBox");
-      const submitBtn = document.getElementById("userSubmitBtn");
-      const bar = document.getElementById("creatingProgressBar");
-      const statusLabel = document.getElementById("creatingStatusLabel");
-      const approvedBadge = document.getElementById("approvedBadge");
+          const infoDiv = document.createElement('div');
+          infoDiv.className = 'space-y-1 min-w-0';
 
-      creatingBox.classList.remove("hidden");
-      approvedBadge.classList.add("hidden");
-      bar.style.width = "0%";
-      statusLabel.textContent = "Şifre oluşturuluyor...";
-      submitBtn.disabled = true;
+          const codeLine = document.createElement('div');
+          codeLine.className = 'flex items-center gap-2 flex-wrap';
 
-      const totalMs = 1500;
-      const start = Date.now();
-      const timer = setInterval(() => {
-        const elapsed = Date.now() - start;
-        const pct = Math.min(100, (elapsed / totalMs) * 100);
-        bar.style.width = pct + "%";
+          const codeSpan = document.createElement('span');
+          codeSpan.className = 'font-mono text-sm font-semibold text-zinc-950 break-all';
+          codeSpan.textContent = item.code;
 
-        if (elapsed >= totalMs) {
-          clearInterval(timer);
-          statusLabel.textContent = "Hesap hazır!";
-          approvedBadge.classList.remove("hidden");
-          saveState();
-          syncHeaderUI();
+          const amtSpan = document.createElement('span');
+          amtSpan.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-900 border border-zinc-200';
+          amtSpan.textContent = formatTL(item.amount);
 
-          setTimeout(() => {
-            submitBtn.disabled = false;
-            closeLoginModal();
-            showToast("Şifreniz oluşturuldu ve giriş yapıldı!", "success");
-          }, 500);
-        }
-      }, 40);
-    }
-
-    function handleAdminLogin(e) {
-      e.preventDefault();
-      const user = document.getElementById("adminUserInput").value.trim();
-      const pass = document.getElementById("adminPassInput").value;
-
-      if (user === ADMIN_CREDENTIALS.user && pass === ADMIN_CREDENTIALS.pass) {
-        state.session = {
-          type: "admin",
-          username: user,
-          balance: state.session && state.session.type === "admin" ? state.session.balance : 0
-        };
-        saveState();
-        syncHeaderUI();
-        renderListings();
-        closeLoginModal();
-        showToast("Admin oturumu açıldı.", "success");
-      } else {
-        showToast("Hatalı admin kullanıcı adı veya şifre.", "error");
-      }
-    }
-
-    // --- Bakiye Yükleme ---
-    function openTopupModal() {
-      if (!state.session) {
-        showToast("Bakiye yüklemek için önce giriş yapmalısınız.", "error");
-        openLoginModal();
-        return;
-      }
-      document.getElementById("paymentLinkBox").classList.add("hidden");
-      ["card", "qr", "googleplay", "apple"].forEach((k) => {
-        const b = document.getElementById("payBtn-" + k);
-        if (b) b.className = "p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer";
-      });
-      document.getElementById("topupModal").classList.remove("hidden");
-    }
-
-    function closeTopupModal() {
-      document.getElementById("topupModal").classList.add("hidden");
-    }
-
-    function selectPaymentMethod(method) {
-      const userTag = encodeURIComponent(state.session && state.session.email ? state.session.email : "admin");
-      const refCode = "ZYRE-" + method.toUpperCase() + "-" + String(Date.now()).slice(-6);
-
-      const configs = {
-        card: {
-          title: "Kredi Kartı Ödeme Bağlantısı",
-          desc: "Seçtiğiniz kart ödeme bağlantısını açarak işlemi tamamlayabilirsiniz.",
-          url: `https://pay.zyrestore.local/card?ref=${refCode}&user=${userTag}`
-        },
-        qr: {
-          title: "Kare Kod (QR) Ödeme Bağlantısı",
-          desc: "Mobil bankacılık veya QR ödeme sayfasına gitmek için bağlantıyı açın.",
-          url: `https://pay.zyrestore.local/qr?ref=${refCode}&user=${userTag}`
-        },
-        googleplay: {
-          title: "Google Play Code Kullanım Bağlantısı",
-          desc: "Google Play kodunuzu girmek ve doğrulamak için bağlantıyı açın.",
-          url: `https://play.google.com/redeem?code=${refCode}`
-        },
-        apple: {
-          title: "Apple Code Kullanım Bağlantısı",
-          desc: "App Store / Apple hediye kodunuzu kullanmak için bağlantıyı açın.",
-          url: `https://apps.apple.com/redeem?code=${refCode}`
-        }
-      };
-
-      const cfg = configs[method];
-      if (!cfg) return;
-
-      ["card", "qr", "googleplay", "apple"].forEach((k) => {
-        const b = document.getElementById("payBtn-" + k);
-        if (!b) return;
-        b.className =
-          k === method
-            ? "p-3 rounded-xl bg-amber-500/15 border border-amber-400 text-left transition cursor-pointer"
-            : "p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-left transition cursor-pointer";
-      });
-
-      document.getElementById("paymentMethodTitle").textContent = cfg.title;
-      document.getElementById("paymentMethodDesc").textContent = cfg.desc;
-      document.getElementById("paymentGeneratedLink").value = cfg.url;
-      document.getElementById("paymentOpenAnchor").href = cfg.url;
-      document.getElementById("paymentLinkBox").classList.remove("hidden");
-    }
-
-    function copyPaymentLink() {
-      const inp = document.getElementById("paymentGeneratedLink");
-      if (!inp || !inp.value) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(inp.value).catch(() => {});
-      }
-      inp.select();
-      showToast("Ödeme bağlantısı kopyalandı.", "info");
-    }
-
-    // --- Admin İlan Ekleme & Silme ---
-    function openAdminListingModal() {
-      if (!isAdminSession()) {
-        showToast("Bu işlem için admin girişi gereklidir.", "error");
-        return;
-      }
-      populateSubcategoriesForAdmin();
-      updatePhotoPreview("");
-      document.getElementById("listingPhotoStatus").classList.add("hidden");
-      document.getElementById("adminListingModal").classList.remove("hidden");
-    }
-
-    function closeAdminListingModal() {
-      document.getElementById("adminListingModal").classList.add("hidden");
-    }
-
-    function populateSubcategoriesForAdmin() {
-      const gameId = document.getElementById("listingGameSelect").value;
-      const subSelect = document.getElementById("listingSubcategorySelect");
-      const g = CATEGORIES.find((c) => c.id === gameId);
-      subSelect.innerHTML = (g ? g.subcategories : [])
-        .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
-        .join("");
-    }
-
-    function updatePhotoPreview(src) {
-      const wrap = document.getElementById("listingPhotoPreviewWrap");
-      const img = document.getElementById("listingPhotoPreview");
-      if (src && isSafeImageSrc(src)) {
-        img.src = src;
-        wrap.classList.remove("hidden");
-      } else {
-        img.src = "";
-        wrap.classList.add("hidden");
-      }
-    }
-
-    function buildSharpImageDataUrl(rawDataUrl, callback) {
-      const img = new Image();
-      img.onload = () => {
-        const maxSide = 960;
-        let width = img.width || 960;
-        let height = img.height || 640;
-
-        if (width > maxSide || height > maxSide) {
-          if (width >= height) {
-            height = Math.round((height * maxSide) / width);
-            width = maxSide;
+          const statusSpan = document.createElement('span');
+          if (item.status === 'approved') {
+            statusSpan.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+            statusSpan.textContent = 'Onaylandı • Bakiye Yüklendi';
           } else {
-            width = Math.round((width * maxSide) / height);
-            height = maxSide;
+            statusSpan.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+            statusSpan.textContent = 'Doğrulanıyor';
           }
-        }
 
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(img, 0, 0, width, height);
+          codeLine.appendChild(codeSpan);
+          codeLine.appendChild(amtSpan);
+          codeLine.appendChild(statusSpan);
 
-        const sharpUrl = canvas.toDataURL("image/jpeg", 0.86);
-        callback(sharpUrl, width, height);
-      };
-      img.onerror = () => callback(rawDataUrl, 0, 0);
-      img.src = rawDataUrl;
-    }
+          const metaLine = document.createElement('p');
+          metaLine.className = 'text-xs text-zinc-500';
+          metaLine.textContent = 'Kayıt zamanı: ' + item.createdAt;
 
-    function handleListingPhotoFile(e) {
-      if (!isAdminSession()) return;
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+          infoDiv.appendChild(codeLine);
+          infoDiv.appendChild(metaLine);
 
-      const statusEl = document.getElementById("listingPhotoStatus");
-      statusEl.textContent = "Fotoğraf hazırlanıyor...";
-      statusEl.classList.remove("hidden");
+          const actionDiv = document.createElement('div');
+          actionDiv.className = 'flex items-center gap-2 shrink-0';
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        buildSharpImageDataUrl(reader.result, (sharpUrl, w, h) => {
-          document.getElementById("listingPhotoUrlInput").value = sharpUrl;
-          updatePhotoPreview(sharpUrl);
-          statusEl.textContent = w && h ? `Fotoğraf hazır (${w}x${h} px).` : "Fotoğraf hazır.";
-        });
-      };
-      reader.readAsDataURL(file);
-    }
+          if (item.status === 'approved') {
+            const doneBadge = document.createElement('span');
+            doneBadge.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold';
+            doneBadge.textContent = 'Onaylandı';
+            actionDiv.appendChild(doneBadge);
+          } else {
+            const approveBtn = document.createElement('button');
+            approveBtn.type = 'button';
+            approveBtn.className = 'px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-semibold transition cursor-pointer';
+            approveBtn.textContent = 'Onayla ve Bakiye Yükle';
+            approveBtn.addEventListener('click', function () {
+              if (!state.isAdmin) {
+                openAdminModal();
+                return;
+              }
+              item.status = 'approved';
+              creditMainSiteBalance(item.amount);
+              saveSubmissions();
+              renderAdminSubmissions();
+              syncCustomerVerificationView();
 
-    document.getElementById("listingPhotoUrlInput").addEventListener("input", (e) => {
-      updatePhotoPreview(e.target.value.trim());
-    });
-
-    function createListing(e) {
-      e.preventDefault();
-      if (!isAdminSession()) {
-        showToast("Yalnızca admin ilan ekleyebilir.", "error");
-        return;
-      }
-
-      const game = document.getElementById("listingGameSelect").value;
-      const cat = CATEGORIES.find((c) => c.id === game);
-      if (!cat || cat.comingSoon) {
-        showToast("Bu oyun kategorisi şu an yakında olarak işaretli.", "error");
-        return;
-      }
-
-      const subcategory = document.getElementById("listingSubcategorySelect").value;
-      const title = document.getElementById("listingTitleInput").value.trim();
-      const price = parseFloat(document.getElementById("listingPriceInput").value);
-      const oldPrice = parseFloat(document.getElementById("listingOldPriceInput").value || "0");
-      const image = document.getElementById("listingPhotoUrlInput").value.trim();
-      const description = document.getElementById("listingDescInput").value.trim();
-
-      if (!title || isNaN(price) || price <= 0) {
-        showToast("Başlık ve geçerli fiyat girin.", "error");
-        return;
-      }
-      if (!image || !isSafeImageSrc(image)) {
-        showToast("Geçerli bir fotoğraf seçin veya güvenli görsel linki girin.", "error");
-        return;
-      }
-
-      const newItem = {
-        id: "lst_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        game,
-        subcategory,
-        title,
-        price,
-        oldPrice: isNaN(oldPrice) ? 0 : oldPrice,
-        image,
-        description,
-        createdAt: Date.now()
-      };
-
-      state.listings = [newItem, ...state.listings];
-      state.selectedGame = game;
-      state.selectedSubcategory = null;
-
-      saveState();
-      renderCategories();
-      renderListings();
-      closeAdminListingModal();
-      e.target.reset();
-      updatePhotoPreview("");
-      document.getElementById("listingPhotoStatus").classList.add("hidden");
-      showToast("İlan eklendi ve listelendi!", "success");
-    }
-
-    function deleteListing(id) {
-      if (!isAdminSession()) {
-        showToast("Sadece admin ilan silebilir.", "error");
-        return;
-      }
-      state.listings = state.listings.filter((x) => x.id !== id);
-      saveState();
-      renderListings();
-      showToast("İlan silindi.", "info");
-    }
-
-    // --- Sipariş Sohbeti (Alan Kişi & Admin) ---
-    function buyListing(id) {
-      if (!state.session) {
-        showToast("İlan satın almak ve sipariş sohbetine girmek için giriş yapın!", "error");
-        openLoginModal();
-        return;
-      }
-
-      const item = state.listings.find((x) => x.id === id);
-      if (!item) return;
-
-      const bal =
-        state.session.type === "user" && state.users[state.session.email]
-          ? Number(state.users[state.session.email].balance || 0)
-          : Number(state.session.balance || 0);
-
-      if (bal < item.price) {
-        showToast(`Yetersiz bakiye! Gereken: ${formatTL(item.price)}, Mevcut: ${formatTL(bal)}`, "error");
-        openTopupModal();
-        return;
-      }
-
-      const nextBal = Number((bal - item.price).toFixed(2));
-      if (state.session.type === "user" && state.users[state.session.email]) {
-        state.users[state.session.email].balance = nextBal;
-      }
-      state.session.balance = nextBal;
-
-      const now = Date.now();
-      const buyerLabel = state.session.email || "admin";
-      const order = {
-        id: "ord_" + now,
-        listingId: item.id,
-        title: item.title,
-        price: item.price,
-        buyerEmail: buyerLabel,
-        createdAt: now,
-        deadlineAt: now + ONE_HOUR_MS,
-        status: "active",
-        messages: [
-          {
-            sender: "system",
-            text: `"${item.title}" (${formatTL(item.price)}) için sipariş sohbeti açıldı. Teslimat detaylarını buradan konuşabilirsiniz.`,
-            time: now
+              if (adminToastBanner && adminToastText) {
+                adminToastText.textContent = formatTL(item.amount) + ' bakiye onaylandı ve ana site bakiyesine eklendi (' + item.code + ')';
+                adminToastBanner.classList.remove('hidden');
+                adminToastBanner.classList.add('flex');
+              }
+            });
+            actionDiv.appendChild(approveBtn);
           }
-        ]
-      };
 
-      state.orders.unshift(order);
-      state.activeOrderId = order.id;
-
-      if (state.session.type === "user") {
-        state.notifications.unshift({
-          id: "ntf_u_" + now,
-          type: "order",
-          targetRole: "user",
-          targetEmail: state.session.email,
-          orderId: order.id,
-          text: `Sipariş sohbeti açıldı: "${item.title}" — Sohbete git`,
-          read: false,
-          time: now
+          card.appendChild(infoDiv);
+          card.appendChild(actionDiv);
+          adminCodesList.appendChild(card);
         });
       }
-      state.notifications.unshift({
-        id: "ntf_a_" + now,
-        type: "order",
-        targetRole: "admin",
-        orderId: order.id,
-        text: `Yeni sipariş sohbeti (${buyerLabel}): "${item.title}" (${formatTL(item.price)})`,
-        read: false,
-        time: now
-      });
 
-      saveState();
-      syncHeaderUI();
-      openOrderModal(order.id);
-      showToast("İlan satın alındı! Sipariş sohbeti açıldı.", "success");
-    }
-
-    function openOrderModal(orderId = null) {
-      if (orderId) state.activeOrderId = orderId;
-      if (!state.activeOrderId && state.orders.length > 0) {
-        state.activeOrderId = state.orders[0].id;
+      function openAdminModal() {
+        hideAdminLoginError();
+        if (adminUsernameInput) adminUsernameInput.value = '';
+        if (adminPasswordInput) adminPasswordInput.value = '';
+        if (adminLoginModal) {
+          adminLoginModal.classList.remove('hidden');
+          if (adminUsernameInput) adminUsernameInput.focus();
+        }
       }
-      document.getElementById("orderModal").classList.remove("hidden");
-      renderOrderModal();
-    }
 
-    function closeOrderModal() {
-      document.getElementById("orderModal").classList.add("hidden");
-    }
+      function closeAdminModal() {
+        hideAdminLoginError();
+        if (adminLoginModal) adminLoginModal.classList.add('hidden');
+      }
 
-    function checkAutoRefunds() {
-      let changed = false;
-      const now = Date.now();
-      for (const ord of state.orders) {
-        if (ord.status === "active" && now >= ord.deadlineAt) {
-          ord.status = "refunded";
-          ord.messages.push({
-            sender: "system",
-            text: "1 saat içinde teslim edilmediği için otomatik iade yapıldı.",
-            time: now
-          });
-          if (state.users[ord.buyerEmail]) {
-            state.users[ord.buyerEmail].balance = Number(
-              (Number(state.users[ord.buyerEmail].balance || 0) + ord.price).toFixed(2)
-            );
+      function updateAdminSessionUI() {
+        if (state.isAdmin) {
+          if (openAdminModalBtn) openAdminModalBtn.textContent = 'Admin Paneli';
+          if (adminStatusPill) {
+            adminStatusPill.classList.remove('hidden');
+            adminStatusPill.classList.add('inline-flex');
           }
-          if (state.session && state.session.email === ord.buyerEmail) {
-            state.session.balance = state.users[ord.buyerEmail]
-              ? state.users[ord.buyerEmail].balance
-              : Number((Number(state.session.balance || 0) + ord.price).toFixed(2));
+        } else {
+          if (openAdminModalBtn) openAdminModalBtn.textContent = 'Admin Girişi';
+          if (adminStatusPill) {
+            adminStatusPill.classList.add('hidden');
+            adminStatusPill.classList.remove('inline-flex');
           }
-          changed = true;
+          if (adminToastBanner) {
+            adminToastBanner.classList.add('hidden');
+            adminToastBanner.classList.remove('flex');
+          }
         }
       }
-      if (changed) {
-        saveState();
-        syncHeaderUI();
-        if (!document.getElementById("orderModal").classList.contains("hidden")) {
-          renderOrderModal();
+
+      if (appleCodeForm) {
+        appleCodeForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          const rawCode = (appleCodeInput ? appleCodeInput.value : '').trim().toUpperCase();
+          const amountVal = parseFloat(appleAmountInput ? appleAmountInput.value : '0');
+          const isChecked = Boolean(customerConfirmCheckbox && customerConfirmCheckbox.checked);
+
+          if (isNaN(amountVal) || amountVal < 1) {
+            showCustomerError('Lütfen geçerli bir bakiye tutarı girin (en az 1 ₺).');
+            if (appleAmountInput) appleAmountInput.focus();
+            return;
+          }
+          if (!rawCode || rawCode.length < 4) {
+            showCustomerError('Lütfen geçerli bir Apple Code girin.');
+            if (appleCodeInput) appleCodeInput.focus();
+            return;
+          }
+          if (!isChecked) {
+            showCustomerError('Devam etmek için onay kutusunu işaretleyin.');
+            return;
+          }
+
+          hideCustomerError();
+
+          const newSubmission = {
+            id: 'sub-' + Date.now(),
+            code: rawCode,
+            amount: Number(amountVal.toFixed(2)),
+            status: 'pending',
+            createdAt: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+          };
+
+          state.submissions.unshift(newSubmission);
+          state.activeCustomerSubmissionId = newSubmission.id;
+          saveSubmissions();
+          showView('verification');
+        });
+      }
+
+      if (appleCodeInput) appleCodeInput.addEventListener('input', hideCustomerError);
+      if (customerConfirmCheckbox) customerConfirmCheckbox.addEventListener('change', hideCustomerError);
+
+      if (newCodeBtn) {
+        newCodeBtn.addEventListener('click', function () {
+          state.activeCustomerSubmissionId = null;
+          if (appleCodeInput) appleCodeInput.value = '';
+          if (customerConfirmCheckbox) customerConfirmCheckbox.checked = false;
+          hideCustomerError();
+          showView('form');
+        });
+      }
+
+      if (openAdminModalBtn) {
+        openAdminModalBtn.addEventListener('click', function () {
+          if (state.isAdmin) showView('admin');
+          else openAdminModal();
+        });
+      }
+      if (closeAdminModalBtn) closeAdminModalBtn.addEventListener('click', closeAdminModal);
+      if (cancelAdminModalBtn) cancelAdminModalBtn.addEventListener('click', closeAdminModal);
+      if (adminLoginModal) {
+        adminLoginModal.addEventListener('click', function (event) {
+          if (event.target === adminLoginModal) closeAdminModal();
+        });
+      }
+
+      if (adminLoginForm) {
+        adminLoginForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          const username = (adminUsernameInput ? adminUsernameInput.value : '').trim();
+          const password = adminPasswordInput ? adminPasswordInput.value : '';
+
+          if (!username || !password) {
+            showAdminLoginError('Lütfen kullanıcı adı ve şifreyi girin.');
+            return;
+          }
+          if (username !== ADMIN_USER || password !== ADMIN_PASS) {
+            state.isAdmin = false;
+            updateAdminSessionUI();
+            showAdminLoginError('Hatalı admin bilgileri!');
+            return;
+          }
+
+          state.isAdmin = true;
+          updateAdminSessionUI();
+          closeAdminModal();
+          showView('admin');
+        });
+      }
+
+      if (adminLogoutBtn) {
+        adminLogoutBtn.addEventListener('click', function () {
+          state.isAdmin = false;
+          updateAdminSessionUI();
+          showView(state.activeCustomerSubmissionId ? 'verification' : 'form');
+        });
+      }
+
+      if (adminBackCustomerBtn) {
+        adminBackCustomerBtn.addEventListener('click', function () {
+          showView(state.activeCustomerSubmissionId ? 'verification' : 'form');
+        });
+      }
+
+      setInterval(function () {
+        if (state.activeCustomerSubmissionId && !customerVerificationView.classList.contains('hidden')) {
+          syncCustomerVerificationView();
         }
-      }
-    }
+      }, 1500);
 
-    function formatRemaining(ms) {
-      const clamped = Math.max(0, ms);
-      const totalSec = Math.floor(clamped / 1000);
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-      const s = String(totalSec % 60).padStart(2, "0");
-      return `${h}:${m}:${s}`;
-    }
-
-    function renderOrderModal() {
-      const box = document.getElementById("orderContent");
-      if (!state.session) {
-        box.innerHTML = `<div class="py-8 text-center text-zinc-400">Sipariş sohbetini görmek için giriş yapın.</div>`;
-        return;
-      }
-
-      const visibleOrders = isAdminSession()
-        ? state.orders
-        : state.orders.filter((o) => o.buyerEmail === state.session.email);
-
-      if (visibleOrders.length === 0) {
-        box.innerHTML = `<div class="py-8 text-center text-zinc-400">Henüz satın alınmış ilan ve sipariş sohbeti bulunmuyor.</div>`;
-        return;
-      }
-
-      const ord = visibleOrders.find((o) => o.id === state.activeOrderId) || visibleOrders[0];
-      state.activeOrderId = ord.id;
-      const remaining = ord.deadlineAt - Date.now();
-      const adminView = isAdminSession();
-
-      const statusBadge = {
-        active: `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-bold">Aktif • <span id="orderCountdown">${formatRemaining(remaining)}</span></span>`,
-        refund_requested: `<span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/30 font-bold">İptal İstendi</span>`,
-        refunded: `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">İade Edildi</span>`,
-        delivered: `<span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-bold">Teslim Edildi</span>`
-      }[ord.status] || "";
-
-      box.innerHTML = `
-        <div class="p-3.5 rounded-xl bg-zinc-900/90 border border-white/10 space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="font-extrabold text-sm text-white">${escapeHtml(ord.title)}</div>
-              <div class="text-zinc-400">Tutar: <strong class="text-emerald-400">${formatTL(ord.price)}</strong> • Alan Kişi: <span class="text-zinc-300">${escapeHtml(ord.buyerEmail)}</span></div>
-            </div>
-            ${statusBadge}
-          </div>
-
-          <div class="flex flex-wrap gap-2 pt-1">
-            ${
-              ord.status === "active"
-                ? `<button type="button" onclick="requestOrderCancel('${escapeHtml(ord.id)}')" class="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 font-bold cursor-pointer">İptal Et / İade İste</button>`
-                : ""
-            }
-            ${
-              ord.status === "active" || ord.status === "refund_requested"
-                ? `<button type="button" onclick="acceptRefund('${escapeHtml(ord.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold cursor-pointer">İadeyi Kabul Et</button>`
-                : ""
-            }
-            ${
-              adminView && ord.status === "active"
-                ? `<button type="button" onclick="markDelivered('${escapeHtml(ord.id)}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold cursor-pointer">Teslim Edildi İşaretle</button>`
-                : ""
-            }
-          </div>
-        </div>
-
-        <div id="orderChatMessages" class="h-56 overflow-y-auto p-3 rounded-xl bg-black/50 border border-white/10 space-y-2">
-          ${ord.messages
-            .map((m) => {
-              const cls =
-                m.sender === "system"
-                  ? "bg-zinc-800/80 text-zinc-300 text-center italic"
-                  : m.sender === "admin"
-                  ? "bg-amber-500/15 border border-amber-400/30 text-amber-100"
-                  : "bg-zinc-900 border border-white/10 text-white ml-auto";
-              const tag =
-                m.sender === "admin"
-                  ? `<div class="text-[10px] font-extrabold text-amber-400 mb-0.5">Admin</div>`
-                  : m.sender === "user"
-                  ? `<div class="text-[10px] font-extrabold text-sky-300 mb-0.5">Alıcı (${escapeHtml(ord.buyerEmail)})</div>`
-                  : "";
-              return `<div class="max-w-[88%] px-3 py-2 rounded-xl ${cls}">${tag}<div>${escapeHtml(m.text)}</div></div>`;
-            })
-            .join("")}
-        </div>
-
-        <form onsubmit="sendOrderMessage(event, '${escapeHtml(ord.id)}')" class="flex gap-2">
-          <input id="orderChatInput" type="text" maxlength="400" placeholder="${adminView ? "Admin olarak alıcıya yaz..." : "Sipariş sohbetine mesaj yaz..."}" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400" required />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs cursor-pointer">Gönder</button>
-        </form>
-      `;
-    }
-
-    function sendOrderMessage(e, orderId) {
-      e.preventDefault();
-      if (!state.session) return;
-      const input = document.getElementById("orderChatInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const ord = state.orders.find((o) => o.id === orderId);
-      if (!ord) return;
-
-      const sender = isAdminSession() ? "admin" : "user";
-      ord.messages.push({ sender, text, time: Date.now() });
-      saveState();
-      renderOrderModal();
-    }
-
-    function requestOrderCancel(orderId) {
-      const ord = state.orders.find((o) => o.id === orderId);
-      if (!ord || ord.status !== "active") return;
-      ord.status = "refund_requested";
-      ord.messages.push({
-        sender: "system",
-        text: "İptal ve iade talebi oluşturuldu.",
-        time: Date.now()
-      });
-      saveState();
-      syncHeaderUI();
-      renderOrderModal();
-      showToast("İptal / iade talebi gönderildi.", "info");
-    }
-
-    function acceptRefund(orderId) {
-      const ord = state.orders.find((o) => o.id === orderId);
-      if (!ord || ord.status === "refunded") return;
-
-      ord.status = "refunded";
-      ord.messages.push({
-        sender: "system",
-        text: `İade kabul edildi! ${formatTL(ord.price)} bakiyeye iade edildi.`,
-        time: Date.now()
-      });
-
-      if (state.users[ord.buyerEmail]) {
-        state.users[ord.buyerEmail].balance = Number(
-          (Number(state.users[ord.buyerEmail].balance || 0) + ord.price).toFixed(2)
-        );
-      }
-      if (state.session && (!isAdminSession() || state.orders.length > 0)) {
-        state.session.balance = Number((Number(state.session.balance || 0) + ord.price).toFixed(2));
-      }
-
-      saveState();
-      syncHeaderUI();
-      renderOrderModal();
-      showToast(`İade onaylandı! +${formatTL(ord.price)} eklendi.`, "success");
-    }
-
-    function markDelivered(orderId) {
-      if (!isAdminSession()) {
-        showToast("Sadece admin teslim onayı verebilir.", "error");
-        return;
-      }
-      const ord = state.orders.find((o) => o.id === orderId);
-      if (!ord) return;
-      ord.status = "delivered";
-      ord.messages.push({
-        sender: "admin",
-        text: "Siparişiniz teslim edildi.",
-        time: Date.now()
-      });
-      saveState();
-      syncHeaderUI();
-      renderOrderModal();
-      showToast("Sipariş teslim edildi olarak işaretlendi.", "success");
-    }
-
-    // --- Bildirim Kutusu ---
-    function openNotificationsModal() {
-      document.getElementById("notificationsModal").classList.remove("hidden");
-      renderNotificationsList();
-    }
-
-    function closeNotificationsModal() {
-      document.getElementById("notificationsModal").classList.add("hidden");
-    }
-
-    function renderNotificationsList() {
-      const list = document.getElementById("notificationsList");
-      const visible = getVisibleNotifications();
-
-      if (visible.length === 0) {
-        list.innerHTML = `<div class="py-8 text-center text-zinc-400">Bildirim bulunmuyor.</div>`;
-        return;
-      }
-
-      list.innerHTML = visible
-        .map((n) => `
-          <button type="button" onclick="handleNotificationClick('${escapeHtml(n.id)}')"
-            class="w-full text-left p-3 rounded-xl border transition cursor-pointer ${
-              n.read
-                ? "bg-zinc-900/60 border-white/5 text-zinc-400"
-                : "bg-amber-500/10 border-amber-400/40 text-white font-semibold"
-            }">
-            <div>${escapeHtml(n.text)}</div>
-          </button>
-        `)
-        .join("");
-    }
-
-    function handleNotificationClick(notifId) {
-      const n = state.notifications.find((x) => x.id === notifId);
-      if (!n) return;
-      n.read = true;
-      saveState();
-      syncHeaderUI();
-      closeNotificationsModal();
-      if (n.type === "order" && n.orderId) {
-        openOrderModal(n.orderId);
-      }
-    }
-
-    setInterval(() => {
-      checkAutoRefunds();
-      const cd = document.getElementById("orderCountdown");
-      if (cd && state.activeOrderId) {
-        const ord = state.orders.find((o) => o.id === state.activeOrderId);
-        if (ord && ord.status === "active") {
-          cd.textContent = formatRemaining(ord.deadlineAt - Date.now());
-        }
-      }
-    }, 1000);
-
-    renderCategories();
-    renderListings();
-    syncHeaderUI();
-    checkAutoRefunds();
+      updateAdminSessionUI();
+      showView('form');
+    })();
   </script>
 </body>
 </html>
